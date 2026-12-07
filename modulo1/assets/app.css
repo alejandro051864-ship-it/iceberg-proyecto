@@ -152,7 +152,7 @@ footer button.next:disabled{opacity:1;background:#B9C4D6;color:#fff;font-size:14
 .checklist label:has(input:checked){background:#E9F8F0}
 .tires{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
 .tirec{background:#fff;border-radius:12px;padding:10px;box-shadow:0 2px 8px rgba(26,20,64,.06)}
-.tirec img{width:100%;aspect-ratio:3/4;object-fit:contain;margin-bottom:6px}
+.tirec img{width:100%;aspect-ratio:6/5;object-fit:cover;object-position:top left;border-radius:8px;margin-bottom:6px}
 .tirec b{display:block;font-size:17px;color:var(--navy)}
 .tirec p{font-size:13.5px;margin:6px 0 2px}
 .tirec small{color:var(--slate)}
