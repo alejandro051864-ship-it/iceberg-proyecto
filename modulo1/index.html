@@ -10,7 +10,7 @@
 </head>
 <body class="page">
 <header>
-  <img src="img/logo.png" alt="Transportes Iceberg" width="89" height="28">
+  <img src="img/logo.png" alt="Transportes Iceberg" width="89" height="28" id="logo" style="cursor:default;-webkit-tap-highlight-color:transparent">
   <div class="where">Escuela de Pilotos · Módulo 1</div>
 </header>
 <main>
@@ -42,6 +42,19 @@
     <p class="lock" id="evalMsg">Completa los 3 núcleos para habilitarla.</p>
   </div>
   <p class="cap" style="text-align:center;margin-top:10px">El avance se guarda en este celular y en este navegador.</p>
+  <button class="btn alt" id="resetBtn" style="margin-top:14px">↺ Empezar desde cero</button>
+  <div class="card bad" id="resetBox" style="display:none">
+    <h3>¿Borrar todo el avance?</h3>
+    <p>Se borran las páginas vistas de los 3 núcleos en este celular y tendrás que recorrer todo de nuevo.</p>
+    <div class="g2m"><button class="btn" id="resetYes" style="background:var(--red);margin:0">Sí, borrar</button><button class="btn alt" id="resetNo" style="margin:0">Cancelar</button></div>
+  </div>
+  <div class="card" id="devBox" style="display:none">
+    <h3>Validación del instructor</h3>
+    <p>Escribe el código para marcar los 3 núcleos como leídos.</p>
+    <input id="devCode" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Código" style="width:100%;font:inherit;font-size:20px;padding:12px;border:2px solid #DCE6F2;border-radius:12px;margin-bottom:8px">
+    <div class="g2m"><button class="btn" id="devOk" style="margin:0">Validar</button><button class="btn alt" id="devCancel" style="margin:0">Cerrar</button></div>
+    <p class="cap" id="devMsg"></p>
+  </div>
 </div>
 </main>
 <script>
@@ -59,6 +72,37 @@
   var b=document.getElementById('evalBtn'),msg=document.getElementById('evalMsg');
   if(allDone){b.removeAttribute('aria-disabled');b.textContent='Abrir la evaluación';msg.textContent='¡Completaste los 3 núcleos!'}
   else b.addEventListener('click',function(e){e.preventDefault()});
+})();
+</script>
+<script>
+(function(){
+  var KEYS=['m1v2_n1','m1v2_n2','m1v2_n3'], DEF={m1v2_n1:14,m1v2_n2:22,m1v2_n3:19};
+  function rm(k){try{localStorage.removeItem(k)}catch(e){}}
+  function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+  // Empezar desde cero
+  var rb=document.getElementById('resetBox');
+  document.getElementById('resetBtn').onclick=function(){rb.style.display='block';rb.scrollIntoView({behavior:'smooth',block:'center'})};
+  document.getElementById('resetNo').onclick=function(){rb.style.display='none'};
+  document.getElementById('resetYes').onclick=function(){
+    KEYS.forEach(function(k){['_seen','_done','_pos','_total'].forEach(function(x){rm(k+x)})});
+    location.reload();
+  };
+  // Acceso del instructor: tocar el logo 5 veces seguidas
+  var taps=0,t0=0,db=document.getElementById('devBox');
+  document.getElementById('logo').addEventListener('click',function(){
+    var now=Date.now(); taps=(now-t0<1500)?taps+1:1; t0=now;
+    if(taps>=5){taps=0;db.style.display='block';db.scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('devCode').focus()}
+  });
+  document.getElementById('devCancel').onclick=function(){db.style.display='none';document.getElementById('devCode').value=''};
+  document.getElementById('devOk').onclick=function(){
+    var c=document.getElementById('devCode').value.trim(),m=document.getElementById('devMsg');
+    if(c!=='4404'){m.textContent='Código incorrecto.';return}
+    KEYS.forEach(function(k){var t=get(k+'_total')||DEF[k];var a=[];for(var i=0;i<t;i++)a.push(i);set(k+'_total',t);set(k+'_seen',a);set(k+'_done',true)});
+    m.textContent='Listo: los 3 núcleos quedaron como leídos.';
+    setTimeout(function(){location.reload()},700);
+  };
+  document.getElementById('devCode').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('devOk').click()});
 })();
 </script>
 </body>
