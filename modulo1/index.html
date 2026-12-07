@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1A1440">
 <meta name="description" content="Escuela de Pilotos · Programa C3 · Transportes Iceberg.">
 <title>Escuela de Pilotos · Programa C3 · Transportes Iceberg</title>
-<link rel="stylesheet" href="assets/app.css?v=20261207e">
+<link rel="stylesheet" href="assets/app.css?v=20261207f">
 </head>
 <body class="page">
 <header>
@@ -15,6 +15,22 @@
 </header>
 <main>
 <div class="wrap">
+  <div id="fin" style="display:none">
+    <div class="hero"><img src="img/portada_flota.jpg" alt="Tractocamión Shacman con semirremolque de Transportes Iceberg"></div>
+    <div class="finish" style="margin-top:0">
+      <div class="check">✓</div>
+      <h2>¡Felicitaciones, piloto!</h2>
+      <p>Completaste la <b>Escuela de Pilotos · Programa C3</b>: los 3 módulos y sus 3 evaluaciones.</p>
+      <p class="cap">Proceso terminado el <span id="finDate"></span>.</p>
+    </div>
+    <div class="card">
+      <div class="row"><div class="n" style="background:var(--green)">✓</div><div><b>Módulo 1</b> · Formación teórica</div></div>
+      <div class="row"><div class="n" style="background:var(--green)">✓</div><div><b>Módulo 2</b> · El vehículo</div></div>
+      <div class="row"><div class="n" style="background:var(--green)">✓</div><div><b>Módulo 3</b> · Formación específica</div></div>
+    </div>
+    <div class="quote">"Al final de cada jornada hay alguien esperando que regreses. Conduce pensando en la vida."</div>
+    <p class="cap" style="text-align:center">Para volver a ver el material debes borrar todo el proceso y comenzar de nuevo. Las evaluaciones ya presentadas no se pueden repetir.</p>
+  </div>
   <div class="hero"><img src="img/portada_flota.jpg" alt="Tractocamión Shacman X6000 con semirremolque de Transportes Iceberg" width="2000" height="750"></div>
   <div class="num">ESCUELA DE PILOTOS · PROGRAMA C3</div>
   <h1>Programa de formación para conductores</h1>
@@ -95,9 +111,10 @@
   </div>
   <div class="card" id="devBox" style="display:none">
     <h3>Validación del instructor</h3>
-    <p>Escribe el código para marcar todo como leído.</p>
+    <p>Escribe el código y elige una opción.</p>
     <input id="devCode" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Código" style="width:100%;font:inherit;font-size:20px;padding:12px;border:2px solid #DCE6F2;border-radius:12px;margin-bottom:8px">
-    <div class="g2m"><button class="btn" id="devOk" style="margin:0">Validar</button><button class="btn alt" id="devCancel" style="margin:0">Cerrar</button></div>
+    <div class="g2m"><button class="btn" id="devOk" style="margin:0">Marcar todo como leído</button><button class="btn alt" id="devCancel" style="margin:0">Cerrar</button></div>
+    <button class="btn" id="devEval" style="background:var(--amber)">Habilitar de nuevo las evaluaciones</button>
     <p class="cap" id="devMsg"></p>
   </div>
 </div>
@@ -122,9 +139,20 @@
       if(done)m.classList.add('done');else all=false;
     });
     var b=sec.querySelector('.evalBtn'),msg=sec.querySelector('.evalMsg');if(!b)return;
-    if(all&&!b.getAttribute('data-pending')){b.removeAttribute('aria-disabled');b.textContent='Abrir la evaluación';msg.textContent='¡Completaste todo el módulo!'}
-    else{ if(all){b.textContent='Evaluación: enlace pendiente';msg.textContent='Completaste el módulo. El enlace de la evaluación se publicará pronto.'}
-      b.addEventListener('click',function(e){e.preventDefault()}); }
+    var mod=sec.getAttribute('data-mod'),taken=load('eval_'+mod,null);
+    sec.dataset.complete=all?'1':'';
+    if(taken){
+      b.setAttribute('aria-disabled','true');b.textContent='✓ Evaluación presentada';b.removeAttribute('href');
+      msg.textContent='Ya abriste esta evaluación el '+taken+'. Solo se puede presentar una vez.';
+      b.addEventListener('click',function(e){e.preventDefault()});
+    } else if(all){
+      b.removeAttribute('aria-disabled');b.textContent='Abrir la evaluación (solo una vez)';
+      msg.textContent='¡Completaste todo el módulo! Ojo: el enlace solo se puede abrir una vez.';
+      b.addEventListener('click',function(){
+        var d=new Date();set('eval_'+mod,d.toLocaleDateString('es-CO')+' a las '+d.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}));
+        setTimeout(function(){location.reload()},800);
+      });
+    } else b.addEventListener('click',function(e){e.preventDefault()});
   });
 
   var rb=document.getElementById('resetBox');
@@ -132,8 +160,19 @@
   document.getElementById('resetNo').onclick=function(){rb.style.display='none'};
   document.getElementById('resetYes').onclick=function(){
     KEYS.concat(['m1_n1','m1_n2','m1_n3']).forEach(function(k){['_seen','_done','_pos','_total'].forEach(function(x){rm(k+x)})});
-    location.reload();
+    rm('escuela_fin');
+    location.href=location.pathname;
   };
+  // ¿proceso terminado? (los 3 módulos completos y las 3 evaluaciones presentadas)
+  var allDone=['m1','m2','m3'].every(function(m){var sec=document.querySelector('[data-mod="'+m+'"]');return sec&&sec.dataset.complete==='1'&&load('eval_'+m,null)});
+  if(allDone&&!load('escuela_fin',null)){var d=new Date();set('escuela_fin',d.toLocaleDateString('es-CO'))}
+  if(load('escuela_fin',null)){
+    document.querySelectorAll('main .wrap > *').forEach(function(el){if(!/^(fin|resetBtn|resetBox|devBox)$/.test(el.id))el.style.display='none'});
+    var f=document.getElementById('fin');f.style.display='block';
+    document.getElementById('finDate').textContent=load('escuela_fin','');
+    document.getElementById('resetBtn').textContent='↺ Borrar todo y comenzar de nuevo';
+    window.scrollTo(0,0);
+  }
   var taps=0,t0=0,db=document.getElementById('devBox');
   document.getElementById('logo').addEventListener('click',function(){
     var now=Date.now();taps=(now-t0<1500)?taps+1:1;t0=now;
@@ -146,6 +185,12 @@
     KEYS.forEach(function(k){var t=load(k+'_total',0)||DEF[k];var a=[];for(var i=0;i<t;i++)a.push(i);set(k+'_total',t);set(k+'_seen',a);set(k+'_done',true)});
     m.textContent='Listo: todo quedó como leído.';
     setTimeout(function(){location.reload()},700);
+  };
+  document.getElementById('devEval').onclick=function(){
+    var m=document.getElementById('devMsg');
+    if(document.getElementById('devCode').value.trim()!=='4404'){m.textContent='Código incorrecto.';return}
+    ['m1','m2','m3'].forEach(function(x){rm('eval_'+x)});rm('escuela_fin');
+    m.textContent='Listo: las evaluaciones se pueden abrir otra vez.';setTimeout(function(){location.href=location.pathname},700);
   };
   document.getElementById('devCode').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('devOk').click()});
 })();
