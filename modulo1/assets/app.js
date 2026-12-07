@@ -42,9 +42,10 @@
     var scrollOk=st.scrolled||(s.scrollHeight-s.clientHeight<=8);
     if(left===0&&scrollOk&&vidsOk){markSeen(cur);clearInterval(tick);next.disabled=cur===N-1;next.textContent='Siguiente ›';pg.textContent=(cur+1)+' / '+N;return}
     next.disabled=true;
-    if(left>0)next.textContent='⏳ '+left+' s';
-    else if(!scrollOk)next.textContent='⬇ Baja hasta el final';
-    else next.textContent='▶ Mira el video';
+    // el tiempo restante no se muestra: solo se indica bajar o ver el video
+    if(!scrollOk)next.textContent='⬇ Baja hasta el final';
+    else if(!vidsOk)next.textContent='▶ Mira el video';
+    else next.textContent='Siguiente ›';
     pg.textContent=(cur+1)+' / '+N;
   }
 
@@ -102,7 +103,7 @@
   var menu=document.getElementById('menu'),list=document.getElementById('menuList');
   function buildMenu(){
     var fm=firstMissing(),done=0;for(var i=0;i<N;i++)if(isSeen(i))done++;
-    var h='<p class="cap" style="margin:8px 0">Si una página no se completa (tiempo, bajar hasta el final y videos), no se marca como leída.</p><h4>PÁGINAS · '+done+' de '+N+' completas</h4>';
+    var h='<p class="cap" style="margin:8px 0">Si una página no se completa (leerla, bajar hasta el final y ver los videos), no se marca como leída.</p><h4>PÁGINAS · '+done+' de '+N+' completas</h4>';
     slides.forEach(function(s,i){var locked=fm>=0&&i>fm;
       h+='<button class="it'+(i===cur?' cur':'')+(isSeen(i)?' seen':'')+'" data-i="'+i+'"'+(locked?' disabled style="opacity:.4"':'')+'><span>'+(i+1)+'</span>'+(locked?'🔒 ':'')+s.getAttribute('data-n')+'</button>'});
     list.innerHTML=h;
