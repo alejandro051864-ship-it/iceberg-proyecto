@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1A1440">
 <meta name="description" content="Escuela de Pilotos · Programa C3 · Transportes Iceberg.">
 <title>Escuela de Pilotos · Programa C3 · Transportes Iceberg</title>
-<link rel="stylesheet" href="assets/app.css?v=20261207d">
+<link rel="stylesheet" href="assets/app.css?v=20261207e">
 </head>
 <body class="page">
 <header>
@@ -67,15 +67,22 @@
 
   <!-- ===== MÓDULO 3 ===== -->
   <section class="modsec" id="m3" data-mod="m3">
-    <h2>Módulo 3 <small>Específico</small></h2>
+    <h2>Módulo 3 <small>Formación específica</small></h2>
     <div class="mods">
-      <div class="mod soon"><div class="top"><b>01</b><div><h3>Próximamente</h3><div class="meta">En preparación</div></div></div></div>
-      <div class="mod soon"><div class="top"><b>02</b><div><h3>Próximamente</h3><div class="meta">En preparación</div></div></div></div>
-      <div class="mod soon"><div class="top"><b>03</b><div><h3>Próximamente</h3><div class="meta">En preparación</div></div></div></div>
+      <a class="mod" href="../modulo3/cabina/" data-key="m3_cabina">
+        <div class="top"><b>01</b><div><h3>Cabina y tablero</h3><div class="meta">Controles del X5000 · testigos interactivos · trabas</div></div></div>
+        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
+      <a class="mod" href="../modulo3/manejo/" data-key="m3_manejo">
+        <div class="top"><b>02</b><div><h3>Manejo</h3><div class="meta">Retardador · zona verde · AMT · caja Fuller</div></div></div>
+        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
+      <a class="mod" href="../modulo3/acople/" data-key="m3_acople">
+        <div class="top"><b>03</b><div><h3>Acople y semirremolques</h3><div class="meta">Quinta rueda · tipologías · tren de apoyo · ejes elevables</div></div></div>
+        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
     </div>
     <div class="card" style="margin-top:12px">
       <h3>Evaluación del Módulo 3</h3>
-      <a class="btn" aria-disabled="true">🔒 Próximamente</a>
+      <a class="btn evalBtn" href="" data-pending="1" target="_blank" rel="noopener" aria-disabled="true">🔒 Evaluación bloqueada</a>
+      <p class="lock evalMsg">Completa las 3 partes para habilitarla.</p>
     </div>
   </section>
 
@@ -97,7 +104,7 @@
 </main>
 <script>
 (function(){
-  var DEF={m1v2_n1:14,m1v2_n2:22,m1v2_n3:19,m2_kit:8,m2_llantas:10,m2_pre:13};
+  var DEF={m1v2_n1:14,m1v2_n2:22,m1v2_n3:19,m2_kit:8,m2_llantas:10,m2_pre:13,m3_cabina:16,m3_manejo:11,m3_acople:15};
   var KEYS=Object.keys(DEF);
   function load(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
   function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
