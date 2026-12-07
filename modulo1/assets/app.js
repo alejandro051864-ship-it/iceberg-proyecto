@@ -80,16 +80,16 @@
     var m=firstMissing();
     if(m<0){finishCard(box);return}
     var c=0;for(var i=0;i<N;i++)if(!isSeen(i)&&!slides[i].getAttribute('data-end'))c++;
-    box.innerHTML='<h2 style="color:#fff">Aún no terminas</h2><p class="lead">Te faltan '+c+' página'+(c>1?'s':'')+' por completar. Este núcleo no se marca como leído hasta que las completes todas.</p><button class="btn" id="goMiss">Ir a la página '+(m+1)+'</button>';
+    box.innerHTML='<h2 style="color:#fff">Aún no terminas</h2><p class="lead">Te faltan '+c+' página'+(c>1?'s':'')+' por completar. No se marca como leído hasta que las completes todas.</p><button class="btn" id="goMiss">Ir a la página '+(m+1)+'</button>';
     document.getElementById('goMiss').onclick=function(){show(m)};
   }
 
   // pantalla de "¡Has terminado!"
   function celebrate(){renderEnd()}
   function finishCard(box){
-    var t=document.title.split(' · ')[0];
+    var t=document.body.getAttribute('data-name')||document.title.split(' · ')[0];
     if(box.dataset.shown==='1')return; box.dataset.shown='1';
-    box.innerHTML='<div class="finish"><div class="check">✓</div><h2>¡Has terminado el '+t+'!</h2><p>Completaste todas las páginas. Este núcleo quedó marcado como leído en este celular.</p></div>';
+    box.innerHTML='<div class="finish"><div class="check">✓</div><h2>¡Has terminado '+t+'!</h2><p>Completaste todas las páginas. Quedó marcado como leído en este celular.</p></div>';
   }
 
   prev.onclick=function(){show(cur-1)};
