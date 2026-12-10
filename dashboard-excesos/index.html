@@ -149,7 +149,7 @@ details{font-size:12px;color:var(--muted);margin:10px 0 30px}
 </div>
 <div class="wrap">
   <div class="chips" id="chips"></div>
-  <div class="mesbar"><span class="note" style="margin:0">Mes</span><div class="tabs" id="mes-tabs" role="group" aria-label="Filtrar por mes"></div></div>
+  <div class="mesbar"><span class="note" style="margin:0" title="Puede elegir varios meses">Meses</span><div class="tabs" id="mes-tabs" role="group" aria-label="Filtrar por mes"></div></div>
  <div class="kpis" id="kpis"></div>
 
   <div class="card full">
@@ -394,12 +394,16 @@ const F0 = {mes:'',desde:'',hasta:'',placa:'',conductor:'',desp:'',zona:'',tipo:
 let F = {...F0};
 const UI = {dz:'eventos', pareto:'eventos', orden:'eventos', tend:'semana', evo:'total', sortCond:['eventos',-1], sortCurva:['eventos',-1], sortDet:['t',-1], qc:'', qv:'', qd:''};
 
-function pasa(r){return (!F.mes||r.mes===F.mes)&&(!F.desde||r.fecha>=F.desde)&&(!F.hasta||r.fecha<=F.hasta)&&(!F.placa||r.placa===F.placa)&&
+function pasa(r){return mesOk(r.mes)&&(!F.desde||r.fecha>=F.desde)&&(!F.hasta||r.fecha<=F.hasta)&&(!F.placa||r.placa===F.placa)&&
   (!F.conductor||r.conductor===F.conductor)&&(!F.desp||r.desp===F.desp)&&(!F.zona||r.zona===F.zona)&&(!F.tipo||r.tipo===F.tipo)&&(!F.ruta||r.ruta===F.ruta)&&(!F.curva||r.curva===F.curva)&&
   (!F.estado||r.estado===F.estado)&&(!F.sev||r.sev===F.sev)&&(!F.unicos||!r.dup)&&(!F.dia||r.dia===F.dia)&&(F.hora===''||r.hora===+F.hora);}
-function pasaV(v){return (!F.mes||v.mes===F.mes)&&(!F.desde||v.fecha>=F.desde)&&(!F.hasta||v.fecha<=F.hasta)&&(!F.placa||v.placa===F.placa)&&
+function pasaV(v){return mesOk(v.mes)&&(!F.desde||v.fecha>=F.desde)&&(!F.hasta||v.fecha<=F.hasta)&&(!F.placa||v.placa===F.placa)&&
   (!F.conductor||v.conductor===F.conductor)&&(!F.desp||v.desp===F.desp)&&(!F.zona||v.zona===F.zona)&&(!F.ruta||v.ruta===F.ruta);}
 function set(p){Object.assign(F,p);render();}
+const mesesSel=()=>F.mes?F.mes.split(','):[];
+const mesOk=m=>!F.mes||mesesSel().includes(m);
+function mesTxt(){const ms=mesesSel(),varios=new Set(ms.map(m=>m.split('-')[1])).size>1;return ms.map(m=>varios?m:m.split('-')[0]).join(', ');}
+function mesMulti(m){const sel=mesesSel(),i=sel.indexOf(m);if(i>=0)sel.splice(i,1);else sel.push(m);set({mes:MESES.filter(x=>sel.includes(x)).join(',')});}
 function toggle(k,v){set({[k]:F[k]===v?'':v});}
 
 // ---------- ayudas ----------
@@ -485,10 +489,12 @@ function mesParcial(m){
   return (t0.getFullYear()===+y&&t0.getMonth()===mi&&t0.getDate()>1)||(t1.getFullYear()===+y&&t1.getMonth()===mi&&t1.getDate()<fin);
 }
 function drawMesTabs(){
+  const sl=document.getElementById('f-mes');
+  if(sl){sl.querySelectorAll('option.varios').forEach(o=>o.remove());if(mesesSel().length>1){const o=new Option('Varios meses ('+mesTxt()+')',F.mes);o.className='varios';sl.appendChild(o);}}
   const el=document.getElementById('mes-tabs'); if(!el) return;
   const varios=new Set(MESES.map(m=>m.split('-')[1])).size>1;
-  const mk=(v,txt,title)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.title=title;b.className=(F.mes===v)?'on':'';
-    b.setAttribute('aria-pressed',F.mes===v);b.onclick=()=>set({mes:v});return b;};
+  const mk=(v,txt,title)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.title=title;const on=v?mesesSel().includes(v):!F.mes;b.className=on?'on':'';
+    b.setAttribute('aria-pressed',on);b.onclick=()=>v?mesMulti(v):set({mes:''});return b;};
   el.replaceChildren(mk('','Todos','Todos los meses'),...MESES.map(m=>{const [a,y]=m.split('-'),pc=mesParcial(m);
     return mk(m,a+(varios?' '+y.slice(2):'')+(pc?'*':''),m+(pc?' (mes parcial)':''));}));
 }
@@ -505,13 +511,13 @@ function render(){
   document.querySelectorAll('#dz-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===UI.dz));
   {const nf=Object.keys(F).filter(k=>F[k]!==''&&F[k]!==false).length;const bd=document.getElementById('nfil');bd.textContent=nf;bd.hidden=!nf;}
   const ch=document.getElementById('chips');ch.replaceChildren(...Object.keys(F).filter(k=>F[k]!==''&&F[k]!==false).map(k=>{
-    const b=document.createElement('button');b.className='chip';b.textContent=`${NOM[k]}: ${k==='unicos'?'sí':k==='hora'?F[k]+':00':F[k]} ✕`;b.onclick=()=>set({[k]:F0[k]});return b;}));
+    const b=document.createElement('button');b.className='chip';b.textContent=`${NOM[k]}: ${k==='unicos'?'sí':k==='hora'?F[k]+':00':k==='mes'?mesTxt():F[k]} ✕`;b.onclick=()=>set({[k]:F0[k]});return b;}));
 
   // agregados
   const km=d3.sum(V,v=>v.kms);
   let dias;
-  if(F.desde||F.hasta){dias=new Set(EV.filter(r=>(!F.mes||r.mes===F.mes)&&(!F.desde||r.fecha>=F.desde)&&(!F.hasta||r.fecha<=F.hasta)).map(r=>r.fecha)).size||1;}
-  else dias=F.mes?DIAS_MES.get(F.mes):d3.sum(DIAS_MES.values());
+  if(F.desde||F.hasta){dias=new Set(EV.filter(r=>mesOk(r.mes)&&(!F.desde||r.fecha>=F.desde)&&(!F.hasta||r.fecha<=F.hasta)).map(r=>r.fecha)).size||1;}
+  else dias=F.mes?d3.sum(mesesSel(),m=>DIAS_MES.get(m)||0)||1:d3.sum(DIAS_MES.values());
   const sev=R.filter(r=>r.sev!=='LEVE').length;
   const kp=[['Eventos',fI(n),`${fI(R.filter(r=>!r.dup).length)} únicos`],['Eventos por día',f1(n/dias),`${fI(dias)} días`],
     ['Exceso promedio',n?f1(d3.mean(R,r=>r.exc))+' km/h':'—','sobre el límite de la geocerca'],['Velocidad máxima',n?fI(d3.max(R,r=>r.vel))+' km/h':'—',''],
@@ -587,7 +593,7 @@ function render(){
     {aria:'Eventos cargado contra vacío',label:d=>d.c,value:d=>d.n,fmt:fI,color:d=>d.c==='Vacío'?'var(--warn)':'var(--acc)',
      tip:d=>[d.c,`${fI(d.n)} eventos (${f1(d.n/tot*100)}%)`,`Exceso prom.: ${f1(d.ex)} km/h`]});
   const mesesR=MESES.map(m=>{const c=R.filter(r=>r.mes===m).length;return {m,c,pd:c/DIAS_MES.get(m)};});
-  hbar(document.getElementById('meses'),mesesR,{aria:'Eventos por día de cada mes',label:d=>d.m,value:d=>d.pd,fmt:f1,color:'var(--acc2)',sel:d=>!F.mes||F.mes===d.m,
+  hbar(document.getElementById('meses'),mesesR,{aria:'Eventos por día de cada mes',label:d=>d.m,value:d=>d.pd,fmt:f1,color:'var(--acc2)',sel:d=>mesOk(d.m),
      tip:d=>[d.m,`${fI(d.c)} eventos en ${DIAS_MES.get(d.m)} días`,`${f1(d.pd)} por día`],click:d=>toggle('mes',d.m)});
   hbar(document.getElementById('sinman'),d3.rollups(R.filter(r=>r.estado==='Sin manifiesto activo'),g=>g.length,r=>r.placa).map(([p,c])=>({p,c})).sort((a,b)=>b.c-a.c).slice(0,10),
     {aria:'Placas sin manifiesto activo',label:d=>d.p,value:d=>d.c,fmt:fI,color:'var(--crit)',tip:d=>[d.p,`${fI(d.c)} eventos sin manifiesto activo`],click:d=>toggle('placa',d.p)});
@@ -661,7 +667,7 @@ function vbarras(el,rows,o){
   const y=d3.scaleLinear().domain([0,d3.max(rows,o.value)]).nice().range([H-m.b,m.t]);
   const gx=svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickSizeOuter(0).tickFormat(d=>d+(rows.find(r=>r.m===d).parcial?'*':''))).call(g=>g.selectAll('line,path').style('stroke','var(--line)'));
   svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(fI)).call(g=>g.selectAll('line').clone().attr('x2',W-m.l-m.r).style('stroke','var(--line)')).call(g=>g.select('.domain').remove());
-  const tp=tip(el), op=d=>(F.mes&&F.mes!==d.m)?.3:(d.parcial?.6:1), corto=x.bandwidth()<56;
+  const tp=tip(el), op=d=>!mesOk(d.m)?.3:(d.parcial?.6:1), corto=x.bandwidth()<56;
   if(corto) gx.selectAll('.tick text').text(d=>d.split('-')[0]+(rows.find(r=>r.m===d).parcial?'*':''));
   const gb=svg.append('g').selectAll('g').data(rows).join('g').attr('class','clk')
     .on('mousemove',(ev,d)=>tp.show(ev,o.tip(d))).on('mouseleave',()=>tp.hide()).on('click',(ev,d)=>{tp.hide();toggle('mes',d.m);});
@@ -685,7 +691,7 @@ function drawEvo(){
       `${f1(d.ppd)} alertas por placa al día`,'Clic para filtrar']});
   const t=document.getElementById('t-evo'), th=(x,n)=>`<th${n?' class="n"':''}>${x}</th>`, td=(x,n,c)=>`<td${n?' class="n"':''}${c?` style="color:${c}"`:''}>${x}</td>`;
   t.innerHTML='<thead><tr>'+th('Mes')+th('Días con datos',1)+th('Alertas',1)+th('Alertas por día',1)+th('Var. por día vs. mes anterior',1)+th('Placas',1)+th('Placas nuevas',1)+th('Alertas por placa al día',1)+'</tr></thead><tbody>'+
-    rows.map(d=>`<tr class="clk${F.mes===d.m?' on':''}" data-m="${d.m}">`+td(d.m.replace('-','\u2011')+(d.parcial?' *':''))+td(fI(d.dias),1)+td(fI(d.n),1)+td(f1(d.pd),1)+
+    rows.map(d=>`<tr class="clk${F.mes&&mesOk(d.m)?' on':''}" data-m="${d.m}">`+td(d.m.replace('-','\u2011')+(d.parcial?' *':''))+td(fI(d.dias),1)+td(fI(d.n),1)+td(f1(d.pd),1)+
       td(d.vr==null?'—':pct(d.vr),1,d.vr==null?'':d.vr>0?'var(--crit)':'var(--ok)')+td(fI(d.placas),1)+td(d.nuevas==null?'inicio':fI(d.nuevas),1)+td(f1(d.ppd),1)+'</tr>').join('')+'</tbody>';
   t.querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>toggle('mes',tr.dataset.m));
 }
