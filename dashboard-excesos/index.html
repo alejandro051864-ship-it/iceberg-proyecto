@@ -35,6 +35,9 @@ h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--a
 .sub{color:var(--muted);font-size:12px;margin:4px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .chips:empty{display:none}
+.mesbar{display:flex;align-items:center;gap:10px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px}
+.mesbar .tabs{flex-wrap:nowrap}
+.mesbar .tabs button{white-space:nowrap;font-weight:600}
 .chip{border-radius:999px;padding:4px 12px;background:var(--hover);border:1px solid var(--acc);color:var(--fg);font-size:12px;cursor:pointer;animation:pop .25s ease}
 .drawer{position:fixed;top:0;left:0;bottom:0;width:320px;max-width:88vw;z-index:60;background:var(--panel);border-right:1px solid var(--line);box-shadow:var(--shadow);transform:translateX(-105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
 .drawer.open{transform:none}
@@ -146,7 +149,8 @@ details{font-size:12px;color:var(--muted);margin:10px 0 30px}
 </div>
 <div class="wrap">
   <div class="chips" id="chips"></div>
-  <div class="kpis" id="kpis"></div>
+  <div class="mesbar"><span class="note" style="margin:0">Mes</span><div class="tabs" id="mes-tabs" role="group" aria-label="Filtrar por mes"></div></div>
+ <div class="kpis" id="kpis"></div>
 
   <div class="card full">
     <h2>Pareto por ruta del manifiesto</h2>
@@ -475,7 +479,21 @@ document.getElementById('csv').onclick=()=>{
 };
 
 // ---------- render ----------
+function mesParcial(m){
+  const [t0,t1]=d3.extent(EV,r=>r.t); if(!t0) return false;
+  const [a,y]=m.split('-'), mi=MABR.indexOf(a), fin=new Date(+y,mi+1,0).getDate();
+  return (t0.getFullYear()===+y&&t0.getMonth()===mi&&t0.getDate()>1)||(t1.getFullYear()===+y&&t1.getMonth()===mi&&t1.getDate()<fin);
+}
+function drawMesTabs(){
+  const el=document.getElementById('mes-tabs'); if(!el) return;
+  const varios=new Set(MESES.map(m=>m.split('-')[1])).size>1;
+  const mk=(v,txt,title)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.title=title;b.className=(F.mes===v)?'on':'';
+    b.setAttribute('aria-pressed',F.mes===v);b.onclick=()=>set({mes:v});return b;};
+  el.replaceChildren(mk('','Todos','Todos los meses'),...MESES.map(m=>{const [a,y]=m.split('-'),pc=mesParcial(m);
+    return mk(m,a+(varios?' '+y.slice(2):'')+(pc?'*':''),m+(pc?' (mes parcial)':''));}));
+}
 function render(){
+  drawMesTabs();
   const R=EV.filter(pasa), V=VJ.filter(pasaV); FILT=R;
   const n=R.length, tot=n||1;
   // controles
