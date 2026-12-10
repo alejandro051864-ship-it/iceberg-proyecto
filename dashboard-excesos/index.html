@@ -184,6 +184,24 @@ details{font-size:12px;color:var(--muted);margin:10px 0 30px}
     </div>
   </div>
 
+  <div class="card full" id="evo-card">
+    <h2>Evolución mensual</h2>
+    <p class="note">Todos los meses cargados, con los filtros activos excepto mes y fechas. Clic en una barra para filtrar ese mes. * Mes parcial: la variación se calcula con el promedio por día.</p>
+    <div class="grid" style="margin-bottom:8px">
+      <div>
+        <h2>Alertas por mes</h2>
+        <div class="row" style="min-height:38px"><div class="tabs" id="evo-tabs"><button data-v="total" class="on">Total del mes</button><button data-v="dia">Promedio por día</button></div></div>
+        <div class="chart" id="evo-alertas"></div>
+      </div>
+      <div>
+        <h2>Placas (dispositivos) por mes</h2>
+        <div class="row" style="min-height:38px"><span class="legend" style="margin:0"><span><i class="sw" style="background:var(--acc2)"></i>Ya reportaban</span> <span><i class="sw" style="background:var(--ok)"></i>Nuevas en el mes</span></span></div>
+        <div class="chart" id="evo-placas"></div>
+      </div>
+    </div>
+    <div class="tw"><table id="t-evo"></table></div>
+  </div>
+
   <div class="card full">
     <h2>Ranking de conductores</h2>
     <p class="note">Conductor del manifiesto activo al momento del exceso. "Por viaje" = eventos ÷ manifiestos del conductor. Clic en una fila para filtrar; clic en un encabezado para ordenar.</p>
@@ -370,7 +388,7 @@ const esc = p => p<0.5?'A':p<0.8?'B':'C';
 
 const F0 = {mes:'',desde:'',hasta:'',placa:'',conductor:'',desp:'',zona:'',tipo:'',ruta:'',curva:'',estado:'',sev:'',unicos:false,dia:'',hora:''};
 let F = {...F0};
-const UI = {dz:'eventos', pareto:'eventos', orden:'eventos', tend:'semana', sortCond:['eventos',-1], sortCurva:['eventos',-1], sortDet:['t',-1], qc:'', qv:'', qd:''};
+const UI = {dz:'eventos', pareto:'eventos', orden:'eventos', tend:'semana', evo:'total', sortCond:['eventos',-1], sortCurva:['eventos',-1], sortDet:['t',-1], qc:'', qv:'', qd:''};
 
 function pasa(r){return (!F.mes||r.mes===F.mes)&&(!F.desde||r.fecha>=F.desde)&&(!F.hasta||r.fecha<=F.hasta)&&(!F.placa||r.placa===F.placa)&&
   (!F.conductor||r.conductor===F.conductor)&&(!F.desp||r.desp===F.desp)&&(!F.zona||r.zona===F.zona)&&(!F.tipo||r.tipo===F.tipo)&&(!F.ruta||r.ruta===F.ruta)&&(!F.curva||r.curva===F.curva)&&
@@ -441,6 +459,7 @@ document.getElementById('f-unicos').onchange=e=>set({unicos:e.target.checked});
 document.getElementById('reset').onclick=()=>{F={...F0};render();};
 document.getElementById('orden-placa').onchange=e=>{UI.orden=e.target.value;render();};
 document.querySelectorAll('#pareto-tabs button').forEach(b=>b.onclick=()=>{UI.pareto=b.dataset.v;render();});
+document.querySelectorAll('#evo-tabs button').forEach(b=>b.onclick=()=>{UI.evo=b.dataset.v;render();});
 document.querySelectorAll('#tend-tabs button').forEach(b=>b.onclick=()=>{UI.tend=b.dataset.v;render();});
 document.querySelectorAll('#dz-tabs button').forEach(b=>b.onclick=()=>{UI.dz=b.dataset.v;render();});
 [['q-cond','qc'],['q-curva','qv'],['q-det','qd']].forEach(([id,k])=>document.getElementById(id).oninput=e=>{UI[k]=e.target.value.toLowerCase();render();});
@@ -463,6 +482,7 @@ function render(){
   ['mes','placa','conductor','desp','zona','tipo','ruta','curva','estado','sev'].forEach(k=>{document.getElementById('f-'+k).value=F[k];});
   document.getElementById('f-desde').value=F.desde;document.getElementById('f-hasta').value=F.hasta;document.getElementById('f-unicos').checked=F.unicos;
   document.querySelectorAll('#pareto-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===UI.pareto));
+  document.querySelectorAll('#evo-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===UI.evo));
   document.querySelectorAll('#tend-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===UI.tend));
   document.querySelectorAll('#dz-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===UI.dz));
   {const nf=Object.keys(F).filter(k=>F[k]!==''&&F[k]!==false).length;const bd=document.getElementById('nfil');bd.textContent=nf;bd.hidden=!nf;}
@@ -523,7 +543,7 @@ function render(){
   hbar(document.getElementById('desps'),ord(grupo('desp')),dzOpts('desp','despachador'));
   drawPareto(rutas);
   drawPlacas(placas);
-  drawTend(R);
+  drawTend(R); drawEvo();
   hbar(document.getElementById('tipos'),d3.rollups(R,g=>g,r=>r.tipo).map(([tipo,g])=>({tipo,eventos:g.length,ex:d3.mean(g,r=>r.exc)})).sort((a,b)=>b.eventos-a.eventos),
     {aria:'Eventos por tipo de curva',label:d=>d.tipo,value:d=>d.eventos,fmt:fI,color:'var(--acc)',sel:d=>!F.tipo||F.tipo===d.tipo,
      tip:d=>[d.tipo,`${fI(d.eventos)} eventos`,`Exceso prom.: ${f1(d.ex)} km/h`],click:d=>toggle('tipo',d.tipo)});
@@ -599,6 +619,57 @@ function drawPlacas(all){
   hbar(document.getElementById('placas'),rows,{aria:'Ranking de placas',label:d=>d.placa,value:d=>d[o],fmt,color:d=>ESCC[d.escalon],sel:d=>!F.placa||F.placa===d.placa,
     tip:d=>[d.placa,d.conductor,`Despachador: ${d.desp} · Zona: ${d.zona}`,`${fI(d.eventos)} eventos · escalón ${d.escalon}`,`Exceso prom.: ${f1(d.exceso_prom)} km/h · severos: ${fI(d.severos)}`,
       d.kms?`${fI(d.kms)} km · ${f2(d.por_1000km)} por 1.000 km`:'Sin km en manifiestos','Clic para filtrar'],click:d=>toggle('placa',d.placa)});
+}
+function evoDatos(){
+  const keep=F; F={...F,mes:'',desde:'',hasta:''}; const R=EV.filter(pasa); F=keep;
+  const [t0,t1]=d3.extent(EV,r=>r.t);
+  const by=d3.group(R,r=>r.mes), primero=new Map();
+  R.forEach(r=>{const k=mesKey(r.mes),p=primero.get(r.placa); if(p==null||k<p) primero.set(r.placa,k);});
+  const rows=MESES.map((m,i)=>{
+    const g=by.get(m)||[], dias=DIAS_MES.get(m)||1, [a,y]=m.split('-'), mi=MABR.indexOf(a), fin=new Date(+y,mi+1,0).getDate();
+    const parcial=!!((t0&&t0.getFullYear()===+y&&t0.getMonth()===mi&&t0.getDate()>1)||(t1&&t1.getFullYear()===+y&&t1.getMonth()===mi&&t1.getDate()<fin));
+    const ps=new Set(g.map(r=>r.placa)), mk=mesKey(m);
+    const nuevas=i===0?null:[...ps].filter(p=>primero.get(p)===mk).length;
+    return {m,n:g.length,dias,pd:g.length/dias,parcial,placas:ps.size,nuevas,ppd:ps.size?g.length/dias/ps.size:0};
+  });
+  rows.forEach((r,i)=>{const p=rows[i-1]; r.vr=(p&&p.pd)?r.pd/p.pd-1:null; r.vp=(p&&p.placas)?r.placas-p.placas:null;});
+  return rows;
+}
+function vbarras(el,rows,o){
+  clear(el); if(!rows.length||!d3.max(rows,o.value)) return empty(el);
+  const W=Math.max(280,el.clientWidth),H=250,m={t:38,r:8,b:26,l:44};
+  const svg=d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label',o.aria);
+  const x=d3.scaleBand().domain(rows.map(d=>d.m)).range([m.l,W-m.r]).padding(.28);
+  const y=d3.scaleLinear().domain([0,d3.max(rows,o.value)]).nice().range([H-m.b,m.t]);
+  const gx=svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickSizeOuter(0).tickFormat(d=>d+(rows.find(r=>r.m===d).parcial?'*':''))).call(g=>g.selectAll('line,path').style('stroke','var(--line)'));
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(fI)).call(g=>g.selectAll('line').clone().attr('x2',W-m.l-m.r).style('stroke','var(--line)')).call(g=>g.select('.domain').remove());
+  const tp=tip(el), op=d=>(F.mes&&F.mes!==d.m)?.3:(d.parcial?.6:1), corto=x.bandwidth()<56;
+  if(corto) gx.selectAll('.tick text').text(d=>d.split('-')[0]+(rows.find(r=>r.m===d).parcial?'*':''));
+  const gb=svg.append('g').selectAll('g').data(rows).join('g').attr('class','clk')
+    .on('mousemove',(ev,d)=>tp.show(ev,o.tip(d))).on('mouseleave',()=>tp.hide()).on('click',(ev,d)=>{tp.hide();toggle('mes',d.m);});
+  o.segs.forEach(sg=>gb.append('rect').attr('x',d=>x(d.m)).attr('width',x.bandwidth()).attr('y',d=>y(sg.hi(d))).attr('height',d=>Math.max(0,y(sg.lo(d))-y(sg.hi(d)))).attr('rx',2).style('fill',sg.color).style('opacity',op));
+  gb.append('text').attr('class','vl').attr('x',d=>x(d.m)+x.bandwidth()/2).attr('y',d=>y(o.value(d))-6).attr('text-anchor','middle').text(d=>o.fmt(o.value(d)));
+  gb.append('text').attr('x',d=>x(d.m)+x.bandwidth()/2).attr('y',d=>y(o.value(d))-21).attr('text-anchor','middle').style('font-weight',600)
+    .style('fill',d=>o.subColor(d)).text(d=>o.sub(d,corto));
+}
+function pct(v){return (v>0?'▲ ':v<0?'▼ ':'')+f1(Math.abs(v*100))+'%';}
+function drawEvo(){
+  const rows=evoDatos(), dia=UI.evo==='dia';
+  vbarras(document.getElementById('evo-alertas'),rows,{aria:'Alertas por mes',value:d=>dia?d.pd:d.n,fmt:d=>dia?f1(d):fI(d),
+    segs:[{lo:()=>0,hi:d=>dia?d.pd:d.n,color:'var(--acc)'}],
+    sub:(d,c)=>d.vr==null?'':c?pct(d.vr).replace(/,\d%$/,'%'):pct(d.vr), subColor:d=>d.vr>0?'var(--crit)':'var(--ok)',
+    tip:d=>[d.m+(d.parcial?' (mes parcial)':''),`${fI(d.n)} alertas en ${d.dias} días con datos`,`${f1(d.pd)} alertas por día`,
+      d.vr==null?'Primer mes cargado':`${pct(d.vr)} por día vs. mes anterior`,'Clic para filtrar']});
+  vbarras(document.getElementById('evo-placas'),rows,{aria:'Placas con alertas por mes',value:d=>d.placas,fmt:fI,
+    segs:[{lo:()=>0,hi:d=>d.placas-(d.nuevas||0),color:'var(--acc2)'},{lo:d=>d.placas-(d.nuevas||0),hi:d=>d.placas,color:'var(--ok)'}],
+    sub:(d,c)=>d.nuevas?`+${fI(d.nuevas)}`+(c?'':d.nuevas===1?' nueva':' nuevas'):'', subColor:()=>'var(--ok)',
+    tip:d=>[d.m+(d.parcial?' (mes parcial)':''),`${fI(d.placas)} placas con alertas`,d.nuevas==null?'Primer mes cargado (punto de partida)':`${fI(d.nuevas)} nuevas (primera alerta en este mes)`,
+      `${f1(d.ppd)} alertas por placa al día`,'Clic para filtrar']});
+  const t=document.getElementById('t-evo'), th=(x,n)=>`<th${n?' class="n"':''}>${x}</th>`, td=(x,n,c)=>`<td${n?' class="n"':''}${c?` style="color:${c}"`:''}>${x}</td>`;
+  t.innerHTML='<thead><tr>'+th('Mes')+th('Días con datos',1)+th('Alertas',1)+th('Alertas por día',1)+th('Var. por día vs. mes anterior',1)+th('Placas',1)+th('Placas nuevas',1)+th('Alertas por placa al día',1)+'</tr></thead><tbody>'+
+    rows.map(d=>`<tr class="clk${F.mes===d.m?' on':''}" data-m="${d.m}">`+td(d.m.replace('-','\u2011')+(d.parcial?' *':''))+td(fI(d.dias),1)+td(fI(d.n),1)+td(f1(d.pd),1)+
+      td(d.vr==null?'—':pct(d.vr),1,d.vr==null?'':d.vr>0?'var(--crit)':'var(--ok)')+td(fI(d.placas),1)+td(d.nuevas==null?'inicio':fI(d.nuevas),1)+td(f1(d.ppd),1)+'</tr>').join('')+'</tbody>';
+  t.querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>toggle('mes',tr.dataset.m));
 }
 function drawTend(R){
   const el=document.getElementById('tendencia');clear(el);if(!R.length)return empty(el);
