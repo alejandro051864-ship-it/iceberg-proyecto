@@ -141,7 +141,7 @@
   </div>
 </div>
 </main>
-<script src="assets/escuela.js?v=20261211b"></script>
+<script src="assets/escuela.js?v=20261211c"></script>
 <script>
 (function(){
   var DEF={m1v2_n1:14,m1v2_n2:22,m1v2_n3:19,m2_kit:8,m2_llantas:10,m2_pre:13,m3_cabina:16,m3_manejo:11,m3_acople:15};
@@ -150,6 +150,7 @@
   function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function rm(k){try{localStorage.removeItem(k)}catch(e){}}
   var E=window.Escuela;
+  function borradores(mod){var r=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('borrador_'+mod)===0)r.push(k)}}catch(e){}return r}
 
   // ---- operador ----
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -204,7 +205,7 @@
     var mod=sec.getAttribute('data-mod'),taken=load('eval_'+mod,null);
     sec.dataset.complete=all?'1':'';
     var inapp=b.hasAttribute('data-inapp');
-    if(inapp&&!taken&&load('borrador_'+mod,null)&&all){
+    if(inapp&&!taken&&borradores(mod).length&&all){
       b.removeAttribute('aria-disabled');b.textContent='Continuar la evaluación';
       msg.textContent='Tienes una evaluación sin terminar.';
     } else if(taken){
@@ -262,7 +263,7 @@
     setTimeout(function(){location.reload()},700);
   })};
   document.getElementById('devEval').onclick=function(){conCodigo(function(m){
-    ['m1','m2','m3'].forEach(function(x){rm('eval_'+x);rm('borrador_'+x)});rm('escuela_fin');
+    ['m1','m2','m3'].forEach(function(x){rm('eval_'+x);borradores(x).forEach(rm)});rm('escuela_fin');
     m.textContent='Listo: las evaluaciones se pueden abrir otra vez.';setTimeout(function(){location.href=location.pathname},700);
   })};
   document.getElementById('devCode').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('devOk').click()});
