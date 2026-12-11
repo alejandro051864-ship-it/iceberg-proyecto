@@ -24,6 +24,7 @@
   .pad em{position:absolute;left:0;right:0;top:44%;text-align:center;color:#AAB7C9;font-style:normal;pointer-events:none}
   .chk{display:flex;gap:12px;align-items:flex-start;font-size:14px;background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
   .chk input{width:24px;height:24px;flex:none;accent-color:var(--green);margin-top:2px}
+  .aviso{font-size:13.5px;line-height:1.4;background:var(--yel);border-radius:12px;padding:10px 12px;margin:8px 0 0}
   .who{background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
 </style>
 </head>
@@ -78,8 +79,8 @@
   <section class="st" id="st-firma">
     <h2>Firma del operador</h2>
     <div class="who" id="f-who"></div>
-    <label class="chk"><input type="checkbox" id="f-aut"><span>Autorizo a <b>Transportes Iceberg</b> a tratar mis datos personales (nombre, cédula, placa y firma) con el fin de registrar mi capacitación en la Escuela de Pilotos, conforme a la Ley 1581 de 2012.</span></label>
-    <p style="margin:10px 0 0">Firma con el dedo dentro del recuadro:</p>
+    <p class="aviso">🔒 Al firmar y enviar, autorizas a <b>Transportes Iceberg</b> a tratar tus datos personales (nombre, cédula, placa y firma) para registrar tu capacitación en la Escuela de Pilotos, conforme a la Ley 1581 de 2012.</p>
+    <p style="margin:12px 0 0">Firma con el dedo dentro del recuadro:</p>
     <div class="pad" id="f-pad"><canvas id="f-cv"></canvas><span></span><em id="f-hint">Firme aquí</em></div>
     <div class="g2m"><button class="btn alt" id="f-clr" style="margin:0">Limpiar</button><button class="btn" id="f-send" style="margin:0" aria-disabled="true">Firmar y enviar</button></div>
     <p class="cap" id="f-msg" style="text-align:center"></p>
@@ -182,12 +183,12 @@
   function fin(){if(dib){dib=false;trazos++;estado()}}
   cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
   $('f-clr').onclick=ajustar;
-  $('f-aut').onchange=estado;
+  
   window.addEventListener('resize',function(){if($('st-firma').classList.contains('on')&&!trazos)ajustar()});
   function estado(){
-    var ok=$('f-aut').checked&&trazos>0;
+    var ok=trazos>0;
     $('f-send').setAttribute('aria-disabled',ok?'false':'true');
-    $('f-msg').textContent=!$('f-aut').checked?'Marca la autorización de datos para continuar.':(!trazos?'Falta tu firma.':'');
+    $('f-msg').textContent=!trazos?'Falta tu firma.':'';
   }
   function firmaPNG(){
     var o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;
