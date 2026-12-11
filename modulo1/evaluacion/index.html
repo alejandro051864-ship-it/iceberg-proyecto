@@ -15,6 +15,12 @@
   .opts button.sel b{background:var(--teal);color:#fff}
   .opts.vf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .opts.vf button{text-align:center;font-weight:800;font-size:18px;padding:22px 10px;margin:0 0 10px}
+  .auto{display:none;background:#fff;border-radius:12px;padding:12px 14px;margin:2px 0 4px;box-shadow:0 2px 8px rgba(26,20,64,.06)}
+  .auto.on{display:block}
+  .auto .t{font-weight:700;color:var(--navy);font-size:15px}
+  .auto .ab{height:8px;background:var(--card);border-radius:4px;overflow:hidden;margin-top:8px}
+  .auto .ab i{display:block;height:100%;width:0;background:var(--teal)}
+  .auto.go .ab i{width:100%;transition:width 5s linear}
   .res{border-left:5px solid var(--red);background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 2px 8px rgba(26,20,64,.06);font-size:14.5px}
   .res .ok{color:var(--green);font-weight:700}.res .no{color:var(--red)}
   .score{font-size:44px;font-weight:800;color:var(--teal);line-height:1}
@@ -48,7 +54,7 @@
     <h1 id="in-t"></h1>
     <div class="who" id="in-who"></div>
     <div class="card soft">
-      <p><b id="in-n"></b>. Elige una respuesta en cada una y pulsa <b>Siguiente</b>.</p>
+      <p><b id="in-n"></b>. Al elegir tu respuesta, pasa sola a la siguiente en 5 segundos.</p>
       <p style="margin:0">Al final verás tus aciertos, firmarás y la evaluación quedará registrada. <b>Solo se presenta una vez.</b></p>
     </div>
     <button class="btn" id="in-go">Comenzar</button>
@@ -61,7 +67,8 @@
     <div class="pbar" style="margin:0 0 16px"><i id="q-bar"></i></div>
     <h2 id="q-t"></h2>
     <div class="opts" id="q-o"></div>
-    <div class="g2m"><button class="btn alt" id="q-prev" style="margin:0">← Anterior</button><button class="btn" id="q-next" style="margin:0">Siguiente →</button></div>
+    <div class="auto" id="q-auto"><div class="t" id="q-auto-t"></div><div class="ab"><i id="q-auto-b"></i></div><p class="cap" style="padding:6px 0 0">¿Te equivocaste? Toca la otra opción para cambiarla.</p></div>
+    <button class="btn alt" id="q-prev">← Pregunta anterior</button>
   </section>
 
   <!-- resultado -->
@@ -139,20 +146,27 @@
       var bt=document.createElement('button');bt.type='button';
       bt.innerHTML=q.vf?esc(t):'<b>'+'abcdef'[k]+'</b>'+esc(t);
       if(b.r[b.i]===k)bt.className='sel';
-      bt.onclick=function(){b.r[b.i]=k;guardar();pintar()};
+      bt.onclick=function(){b.r[b.i]=k;guardar();pintar();contar()};
       box.appendChild(bt);
     });
-    $('q-prev').style.visibility=b.i?'visible':'hidden';
-    $('q-next').setAttribute('aria-disabled',b.r[b.i]==null?'true':'false');
-    $('q-next').textContent=b.i===N-1?'Terminar ✓':'Siguiente →';
-    show('st-q');
+    $('q-prev').style.display=b.i?'block':'none';
+    if(!$('st-q').classList.contains('on'))show('st-q');
   }
-  $('q-prev').onclick=function(){if(b.i>0){b.i--;guardar();pintar()}};
-  $('q-next').onclick=function(){
+  var timer=null,tick=null,SEG=5;
+  function parar(){clearTimeout(timer);clearInterval(tick);var a=$('q-auto');a.className='auto'}
+  function contar(){
+    parar();var a=$('q-auto'),n=SEG,ult=b.i===N-1;
+    function txt(){$('q-auto-t').textContent=(ult?'Terminando la evaluación en ':'Siguiente pregunta en ')+n+' s…'}
+    txt();a.className='auto on';void a.offsetWidth;a.className='auto on go';
+    tick=setInterval(function(){n--;if(n>0)txt()},1000);
+    timer=setTimeout(function(){parar();avanzar()},SEG*1000);
+  }
+  function avanzar(){
     if(b.r[b.i]==null)return;
-    if(b.i<N-1){b.i++;guardar();pintar()}else{b.fin=true;guardar();resultado()}
-  };
-  $('in-go').onclick=function(){pintar()};
+    if(b.i<N-1){b.i++;guardar();pintar();window.scrollTo(0,0)}else{b.fin=true;guardar();resultado()}
+  }
+  $('q-prev').onclick=function(){parar();if(b.i>0){b.i--;guardar();pintar()}};
+  $('in-go').onclick=function(){pintar();show('st-q')};
 
   // ---- resultado ----
   function corr(){return P.map(function(q,k){return b.r[k]===q.c?1:0})}
@@ -226,7 +240,7 @@
   document.addEventListener('cola',function(){if($('st-fin').classList.contains('on'))enviar()});
 
   // ---- arranque: retoma el borrador si existe ----
-  if(b.fin)resultado();else if(b.r.length)pintar();else show('st-intro');
+  if(b.fin)resultado();else if(b.r.length){pintar();show('st-q')}else show('st-intro');
 })();
 </script>
 </body>
