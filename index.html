@@ -16,9 +16,8 @@ a{color:inherit;text-decoration:none}
   background:var(--ink) url(img/portada.jpg) center 45%/cover no-repeat}
 .hero:before{content:"";position:absolute;inset:0;
   background:linear-gradient(180deg,rgba(26,20,64,.82) 0%,rgba(26,20,64,.38) 40%,rgba(26,20,64,.45) 70%,rgba(26,20,64,.94) 100%)}
-.top{position:relative;display:flex;align-items:center;justify-content:space-between;padding:18px 22px;max-width:1120px;width:100%;margin:0 auto}
+.top{position:relative;z-index:3;display:flex;align-items:center;gap:10px;padding:18px 22px;max-width:1120px;width:100%;margin:0 auto}
 .top img{height:34px;width:auto}
-.top span{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ice)}
 .copy{position:relative;margin:auto;text-shadow:0 2px 18px rgba(10,8,30,.55);max-width:1120px;width:100%;padding:24px 22px 120px;text-align:center}
 .kicker{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
   color:var(--ice);border:1px solid rgba(156,206,255,.45);border-radius:99px;padding:6px 14px;margin-bottom:18px}
@@ -56,13 +55,13 @@ footer{max-width:1120px;margin:0 auto;padding:40px 22px 34px;text-align:center;f
   .copy{padding-bottom:110px}
 }
 </style>
+<script src="assets/nav.js" data-sec="inicio" defer></script>
 </head>
 <body>
 
 <section class="hero">
-  <div class="top">
-    <img src="img/logo.png" alt="Transportes Iceberg" width="108" height="34">
-    <span>Academia</span>
+  <div class="top" data-nav-host>
+    <a href="./" aria-label="Academia Iceberg"><img src="img/logo.png" alt="Transportes Iceberg" width="108" height="34"></a>
   </div>
   <div class="copy">
     <div class="kicker">Transportes Iceberg</div>
