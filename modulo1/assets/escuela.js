@@ -2,7 +2,7 @@
    Para migrar a otro servicio (p. ej. Power Automate) solo cambia ENDPOINT:
    recibe por POST el mismo JSON y debe responder {"ok":true}. */
 (function(){
-  var ENDPOINT = ''; // ← URL de la aplicación web de Apps Script (termina en /exec)
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwPjkZCHXCnwcC-TW1FEc7PnGVB4pHTimDQTimUlchcCJu5K159cN_9FckU8JZwb-EA/exec'; // ← URL de la aplicación web de Apps Script (termina en /exec)
 
   function load(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
   function set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
