@@ -8,8 +8,50 @@
 <title>Escuela de Pilotos · Programa C3 · Transportes Iceberg</title>
 <link rel="stylesheet" href="assets/app.css?v=20261211a">
 <script src="../assets/nav.js" data-sec="escuela" defer></script>
+<style>
+body.escuela main{padding:0 0 30px}
+.escuela .wrap{max-width:none}
+.escuela .wrap>*:not(.ehero):not(.ecards){width:min(728px,calc(100% - 32px));margin-left:auto;margin-right:auto}
+.ehero{position:relative;min-height:min(56vh,460px);display:flex;align-items:center;color:#fff;
+  padding:calc(env(safe-area-inset-top) + 48px) 0 0;background:#1A1440 url(img/portada_flota.jpg) center 55%/cover no-repeat}
+.ehero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,20,64,.8) 0%,rgba(26,20,64,.4) 42%,rgba(26,20,64,.5) 70%,rgba(26,20,64,.94) 100%)}
+.ecopy{position:relative;width:100%;max-width:1120px;margin:0 auto;padding:28px 22px 112px;text-align:center;text-shadow:0 2px 18px rgba(10,8,30,.55)}
+.ehero .kicker{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ice);border:1px solid rgba(156,206,255,.45);border-radius:99px;padding:6px 14px;margin-bottom:16px}
+.ehero h1{color:#fff;font-size:clamp(38px,10vw,68px);line-height:1;font-weight:800;letter-spacing:-.02em;margin:0}
+.ehero h1 em{font-style:normal;color:var(--teal)}
+.ehero .sub{font-size:clamp(16px,4.4vw,20px);margin:14px auto 0;color:#DCE8F7}
+.ehero .mini{font-size:13px;margin-top:8px;color:var(--ice)}
+.ecards{position:relative;z-index:2;max-width:1120px;margin:-92px auto 0;padding:0 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.mcard{margin:0;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(26,20,64,.14)}
+.mcard .band{display:flex;align-items:center;gap:14px;padding:18px 18px}
+.mcard .ic{width:58px;height:58px;flex:none;border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center}
+.mcard .ic svg{width:32px;height:32px}
+.mcard .mk{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);opacity:.7}
+.mcard .band h2{font-size:21px;line-height:1.15;margin:0;color:var(--navy)}
+.b1{background:#CFEAF5}.b2{background:#DCD7F0}.b3{background:#D3EEE4}
+.mbody{padding:14px 16px 16px}
+.mprog{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.mprog-t{font-size:13px;font-weight:700;color:var(--slate);white-space:nowrap}
+.mprog .pbar{flex:1;margin:0}
+.mcard.ok .mprog-b{background:var(--green)}
+.mcard .mods{gap:8px}
+.mcard .mod{box-shadow:none;border:1px solid #E3EAF3;border-radius:12px;padding:10px 12px}
+.mcard .mod .top{gap:10px}
+.mcard .mod .top b{font-size:17px;min-width:24px}
+.mcard .mod h3{font-size:15px}
+.mcard .mod .meta{display:none}
+.mcard .mod .pbar{height:5px;margin:8px 0 4px}
+.mcard .mod .state{font-size:12.5px}
+.mcard .mev{margin-top:12px;border-top:1px solid #E3EAF3;padding-top:12px}
+.mcard .mev .btn{margin:0}
+.mcard .mev .evalMsg{margin:6px 0 0;font-size:13px;text-align:center}
+.ehow{margin-top:22px;background:#fff;border-radius:16px;padding:14px 16px;font-size:14.5px;box-shadow:0 2px 10px rgba(26,20,64,.06)}
+.ehow .ewarn{margin-top:10px;background:var(--yel);border-radius:10px;padding:10px 12px}
+.escuela #opCard{margin-top:14px}
+@media (max-width:900px){.ecards{grid-template-columns:1fr;max-width:560px;margin-top:-84px;gap:14px}.ecopy{padding-bottom:104px}}
+</style>
 </head>
-<body class="page">
+<body class="page escuela">
 <header>
   <img src="img/logo.png" alt="Transportes Iceberg" width="89" height="28" id="logo" style="cursor:default;-webkit-tap-highlight-color:transparent">
   <div class="where">Escuela de Pilotos · Programa C3</div>
@@ -32,14 +74,85 @@
     <div class="quote">"Al final de cada jornada hay alguien esperando que regreses. Conduce pensando en la vida."</div>
     <p class="cap" style="text-align:center">Para volver a ver el material debes borrar todo el proceso y comenzar de nuevo. Las evaluaciones ya presentadas no se pueden repetir.</p>
   </div>
-  <div class="hero"><img src="img/portada_flota.jpg" alt="Tractocamión Shacman X6000 con semirremolque de Transportes Iceberg" width="2000" height="750"></div>
-  <div class="num">ESCUELA DE PILOTOS · PROGRAMA C3</div>
-  <h1>Programa de formación para conductores</h1>
-  <p class="lead">Res. 20223040009425 de 2022 · 3 módulos · Instructor: Alejandro Morales · Cota, 2026</p>
+  <section class="ehero">
+    <div class="ecopy">
+      <div class="kicker">Programa C3</div>
+      <h1>Escuela de <em>Pilotos</em></h1>
+      <p class="sub">Programa de capacitación para el inicio de operación.</p>
+      <p class="mini">Res. 20223040009425 de 2022 · Instructor: Alejandro Morales</p>
+    </div>
+  </section>
 
-  <div class="card soft"><b>Cómo funciona:</b> entra a cada parte y recorre todas sus páginas. Cada página pide leerla con calma, bajar hasta el final y ver completos los videos; el botón "Siguiente" se habilita cuando cumples. Al terminar cada parte verás el aviso <b>¡Has terminado!</b>. Cuando completes todas las partes de un módulo se habilita su evaluación.</div>
-  <div class="legend">⚠️ <b>Importante:</b> si las diapositivas no se recorren en su totalidad, la parte <b>no se marca como leída</b> y la evaluación no se habilita.</div>
+  <div class="ecards">
+    <section class="modsec mcard" id="m1" data-mod="m1">
+      <div class="band b1"><div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#24106E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5 43 24 24 43 5 24Z"/><path d="M24 15v12"/><circle cx="24" cy="33" r="1.6" fill="#24106E"/></svg></div><div><div class="mk">Módulo 1</div><h2>Formación teórica</h2></div></div>
+      <div class="mbody">
+        <div class="mprog"><span class="mprog-t">0 de 3 partes</span><div class="pbar"><i class="mprog-b"></i></div></div>
+        <div class="mods">
+      <a class="mod" href="nucleo1/" data-key="m1v2_n1">
+        <div class="top"><b>01</b><div><h3>Movilidad segura y sostenible</h3><div class="meta">Visión Cero · vulnerables · prelación · P.A.S. · velocidad</div></div></div>
+        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
+      <a class="mod" href="nucleo2/" data-key="m1v2_n2">
+        <div class="top"><b>02</b><div><h3>Normas de tránsito</h3><div class="meta">Ley 769 · documentos · alcohol · jornada · Argus · multas</div></div></div>
+        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
+      <a class="mod" href="nucleo3/" data-key="m1v2_n3">
+        <div class="top"><b>03</b><div><h3>Señalización e infraestructura vial</h3><div class="meta">Señales · demarcaciones · semáforos · rampas · rutas y PR</div></div></div>
+        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
+    </div>
+        <div class="mev">
+          <a class="btn evalBtn" href="evaluacion/?m=m1" data-inapp="1" aria-disabled="true">🔒 Evaluación bloqueada</a>
+      <p class="lock evalMsg">Completa los 3 núcleos para habilitarla.</p>
+        </div>
+      </div>
+    </section>
+    <section class="modsec mcard" id="m2" data-mod="m2">
+      <div class="band b2"><div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#24106E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="7"/><path d="M24 7v10M24 31v10M7 24h10M31 24h10"/></svg></div><div><div class="mk">Módulo 2</div><h2>El vehículo</h2></div></div>
+      <div class="mbody">
+        <div class="mprog"><span class="mprog-t">0 de 3 partes</span><div class="pbar"><i class="mprog-b"></i></div></div>
+        <div class="mods">
+      <a class="mod" href="../modulo2/kit/" data-key="m2_kit">
+        <div class="top"><b>01</b><div><h3>Kit de carretera</h3><div class="meta">9 elementos · cómo revisarlos · EPP y reglas de planta</div></div></div>
+        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
+      <a class="mod" href="../modulo2/llantas/" data-key="m2_llantas">
+        <div class="top"><b>02</b><div><h3>Llantas</h3><div class="meta">Labrados · presión · rotación · numeración</div></div></div>
+        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
+      <a class="mod" href="../modulo2/preoperacional/" data-key="m2_pre">
+        <div class="top"><b>03</b><div><h3>Revisión preoperacional</h3><div class="meta">ICP 100 % · QR · 4 pasos · matriz de severidad</div></div></div>
+        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
+    </div>
+        <div class="mev">
+          <a class="btn evalBtn" href="evaluacion/?m=m2" data-inapp="1" aria-disabled="true">🔒 Evaluación bloqueada</a>
+      <p class="lock evalMsg">Completa las 3 partes para habilitarla.</p>
+        </div>
+      </div>
+    </section>
+    <section class="modsec mcard" id="m3" data-mod="m3">
+      <div class="band b3"><div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#24106E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="4"/><path d="M6.5 21h13M28.5 21h13M24 28v13.5"/></svg></div><div><div class="mk">Módulo 3</div><h2>Formación específica</h2></div></div>
+      <div class="mbody">
+        <div class="mprog"><span class="mprog-t">0 de 3 partes</span><div class="pbar"><i class="mprog-b"></i></div></div>
+        <div class="mods">
+      <a class="mod" href="../modulo3/cabina/" data-key="m3_cabina">
+        <div class="top"><b>01</b><div><h3>Cabina y tablero</h3><div class="meta">Controles del X5000 · testigos interactivos · trabas</div></div></div>
+        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
+      <a class="mod" href="../modulo3/manejo/" data-key="m3_manejo">
+        <div class="top"><b>02</b><div><h3>Manejo</h3><div class="meta">Retardador · zona verde · AMT · caja Fuller</div></div></div>
+        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
+      <a class="mod" href="../modulo3/acople/" data-key="m3_acople">
+        <div class="top"><b>03</b><div><h3>Acople y semirremolques</h3><div class="meta">Quinta rueda · tipologías · tren de apoyo · ejes elevables</div></div></div>
+        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
+    </div>
+        <div class="mev">
+          <a class="btn evalBtn" href="https://forms.cloud.microsoft/r/yrkxddYY0X" target="_blank" rel="noopener" aria-disabled="true">🔒 Evaluación bloqueada</a>
+      <p class="lock evalMsg">Completa las 3 partes para habilitarla.</p>
+        </div>
+      </div>
+    </section>
+  </div>
 
+  <div class="ehow">
+    <div><b>Cómo funciona:</b> entra a cada parte y recorre todas sus páginas (léelas con calma, baja hasta el final y mira completos los videos). Al completar las 3 partes de un módulo se habilita su evaluación.</div>
+    <div class="ewarn">⚠️ <b>Importante:</b> si no recorres todas las diapositivas, la parte <b>no se marca como leída</b> y la evaluación no se habilita.</div>
+  </div>
   <div class="card" id="opCard">
     <div id="opVer" style="display:none">
       <h3>Operador</h3>
@@ -62,68 +175,11 @@
     <button class="btn" id="colaBtn" style="background:var(--amber);margin-bottom:0">Enviar ahora</button>
   </div>
 
-  <!-- ===== MÓDULO 1 ===== -->
-  <section class="modsec" id="m1" data-mod="m1">
-    <h2>Módulo 1 <small>Formación teórica</small></h2>
-    <div class="mods">
-      <a class="mod" href="nucleo1/" data-key="m1v2_n1">
-        <div class="top"><b>01</b><div><h3>Movilidad segura y sostenible</h3><div class="meta">Visión Cero · vulnerables · prelación · P.A.S. · velocidad</div></div></div>
-        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
-      <a class="mod" href="nucleo2/" data-key="m1v2_n2">
-        <div class="top"><b>02</b><div><h3>Normas de tránsito</h3><div class="meta">Ley 769 · documentos · alcohol · jornada · Argus · multas</div></div></div>
-        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
-      <a class="mod" href="nucleo3/" data-key="m1v2_n3">
-        <div class="top"><b>03</b><div><h3>Señalización e infraestructura vial</h3><div class="meta">Señales · demarcaciones · semáforos · rampas · rutas y PR</div></div></div>
-        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
-    </div>
-    <div class="card" style="margin-top:12px">
-      <h3>Evaluación del Módulo 1</h3>
-      <a class="btn evalBtn" href="evaluacion/?m=m1" data-inapp="1" aria-disabled="true">🔒 Evaluación bloqueada</a>
-      <p class="lock evalMsg">Completa los 3 núcleos para habilitarla.</p>
-    </div>
-  </section>
 
-  <!-- ===== MÓDULO 2 ===== -->
-  <section class="modsec" id="m2" data-mod="m2">
-    <h2>Módulo 2 <small>El vehículo</small></h2>
-    <div class="mods">
-      <a class="mod" href="../modulo2/kit/" data-key="m2_kit">
-        <div class="top"><b>01</b><div><h3>Kit de carretera</h3><div class="meta">9 elementos · cómo revisarlos · EPP y reglas de planta</div></div></div>
-        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
-      <a class="mod" href="../modulo2/llantas/" data-key="m2_llantas">
-        <div class="top"><b>02</b><div><h3>Llantas</h3><div class="meta">Labrados · presión · rotación · numeración</div></div></div>
-        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
-      <a class="mod" href="../modulo2/preoperacional/" data-key="m2_pre">
-        <div class="top"><b>03</b><div><h3>Revisión preoperacional</h3><div class="meta">ICP 100 % · QR · 4 pasos · matriz de severidad</div></div></div>
-        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
-    </div>
-    <div class="card" style="margin-top:12px">
-      <h3>Evaluación del Módulo 2</h3>
-      <a class="btn evalBtn" href="evaluacion/?m=m2" data-inapp="1" aria-disabled="true">🔒 Evaluación bloqueada</a>
-      <p class="lock evalMsg">Completa las 3 partes para habilitarla.</p>
-    </div>
-  </section>
 
-  <!-- ===== MÓDULO 3 ===== -->
-  <section class="modsec" id="m3" data-mod="m3">
-    <h2>Módulo 3 <small>Formación específica</small></h2>
-    <div class="mods">
-      <a class="mod" href="../modulo3/cabina/" data-key="m3_cabina">
-        <div class="top"><b>01</b><div><h3>Cabina y tablero</h3><div class="meta">Controles del X5000 · testigos interactivos · trabas</div></div></div>
-        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
-      <a class="mod" href="../modulo3/manejo/" data-key="m3_manejo">
-        <div class="top"><b>02</b><div><h3>Manejo</h3><div class="meta">Retardador · zona verde · AMT · caja Fuller</div></div></div>
-        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
-      <a class="mod" href="../modulo3/acople/" data-key="m3_acople">
-        <div class="top"><b>03</b><div><h3>Acople y semirremolques</h3><div class="meta">Quinta rueda · tipologías · tren de apoyo · ejes elevables</div></div></div>
-        <div class="pbar"><i></i></div><div class="state">Sin empezar</div></a>
-    </div>
-    <div class="card" style="margin-top:12px">
-      <h3>Evaluación del Módulo 3</h3>
-      <a class="btn evalBtn" href="https://forms.cloud.microsoft/r/yrkxddYY0X" target="_blank" rel="noopener" aria-disabled="true">🔒 Evaluación bloqueada</a>
-      <p class="lock evalMsg">Completa las 3 partes para habilitarla.</p>
-    </div>
-  </section>
+
+
+
 
   <p class="cap" style="text-align:center;margin-top:18px">El avance se guarda en este celular y en este navegador. Las evaluaciones se envían al consolidado del instructor.</p>
   <button class="btn alt" id="resetBtn" style="margin-top:14px">↺ Empezar desde cero</button>
@@ -269,6 +325,14 @@
   })};
   document.getElementById('devCode').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('devOk').click()});
 })();
+</script>
+<script>
+document.querySelectorAll('.mcard').forEach(function(c){
+  var t=c.querySelectorAll('.mod[data-key]').length,d=c.querySelectorAll('.mod.done').length;
+  c.querySelector('.mprog-t').textContent=d+' de '+t+' partes';
+  c.querySelector('.mprog-b').style.width=Math.round(d/t*100)+'%';
+  if(d===t)c.classList.add('ok');
+});
 </script>
 </body>
 </html>
