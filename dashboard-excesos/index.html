@@ -35,6 +35,11 @@ h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--a
 .sub{color:var(--muted);font-size:12px;margin:4px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .chips:empty{display:none}
+a.wa{color:#25D366;font-weight:600;text-decoration:none;white-space:nowrap}
+a.wa::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#25D366;margin-right:6px;vertical-align:middle}
+a.wa:hover{text-decoration:underline}
+.tel-lock{border:0;background:transparent;cursor:pointer;padding:0 4px;font-size:14px}
+.tel-btn{margin-left:8px;white-space:nowrap}
 .mesbar{display:flex;align-items:center;gap:10px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px}
 .mesbar .tabs{flex-wrap:nowrap}
 .mesbar .tabs button{white-space:nowrap;font-weight:600}
@@ -225,7 +230,7 @@ details{font-size:12px;color:var(--muted);margin:10px 0 30px}
   <div class="card full">
     <h2>Ranking de conductores</h2>
     <p class="note">Conductor del manifiesto activo al momento del exceso. "Por viaje" = eventos ÷ manifiestos del conductor. Clic en una fila para filtrar; clic en un encabezado para ordenar.</p>
-    <div class="row"><input type="search" id="q-cond" placeholder="Buscar conductor o placa…" style="max-width:300px"></div>
+    <div class="row"><input type="search" id="q-cond" placeholder="Buscar conductor o placa…" style="max-width:300px"><button type="button" id="tel-btn" class="tel-btn" hidden>🔒 Ver teléfonos</button></div>
     <div class="tw"><table id="t-cond"></table></div>
   </div>
 
@@ -283,6 +288,14 @@ details{font-size:12px;color:var(--muted);margin:10px 0 30px}
   </details>
 </div>
 
+<dialog id="dlg-tel" style="max-width:380px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--fg);padding:18px">
+  <h2 style="margin:0 0 6px">🔒 Ver teléfonos</h2>
+  <p class="note">Los celulares de los conductores están protegidos. Escriba la clave para verlos y abrir WhatsApp.</p>
+  <input type="password" id="tel-pw" autocomplete="current-password" placeholder="Clave" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)">
+  <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:10px"><input type="checkbox" id="tel-rec"> Recordar en este equipo</label>
+  <div id="tel-msg" style="font-size:13px;margin-top:8px;color:var(--crit);min-height:18px"></div>
+  <div class="btns" style="margin-top:10px;justify-content:flex-end"><button type="button" id="tel-no">Cancelar</button><button type="button" class="pri" id="tel-si">Ver teléfonos</button></div>
+</dialog>
 <dialog id="dlg" style="max-width:720px;width:94vw;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);padding:22px">
   <h2 style="font-size:18px;margin:0 0 6px">Actualizar datos</h2>
   <p class="note">Los archivos se procesan en este computador; no se suben a internet.</p>
@@ -293,6 +306,7 @@ details{font-size:12px;color:var(--muted);margin:10px 0 30px}
   </div>
   <label style="display:grid;gap:4px;font-size:13px;margin-top:12px"><b>O pegue aquí los datos</b> copiados de Excel o de Frotcom, <span style="color:var(--muted)">con la fila de encabezados. Puede pegar varias tablas separadas por una línea en blanco.</span>
     <textarea id="pegado" rows="5" placeholder="Seleccione la tabla en Excel (con encabezados) → Ctrl+C → clic aquí → Ctrl+V" style="font:12px/1.35 Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);white-space:pre;overflow:auto"></textarea></label>
+  <label style="display:grid;gap:4px;font-size:13px;margin-top:12px">Clave de teléfonos (para cifrar los celulares de los manifiestos; mínimo 10 caracteres). No se guarda en ningún lado.<input type="password" id="tel-clave" autocomplete="new-password" placeholder="Solo si va a cargar manifiestos" style="font:inherit;font-size:13px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)"></label>
   <label style="display:grid;gap:4px;font-size:13px;margin-top:12px">Correcciones de placa (GPS → manifiesto), una por línea<textarea id="alias" rows="2" style="font:inherit;font-size:13px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)">QJK235=QJL235</textarea></label>
   <div style="display:flex;gap:18px;margin-top:12px;font-size:13px">
     <label><input type="radio" name="modo" value="add" checked=""> Agregar a los datos actuales</label>
@@ -353,6 +367,22 @@ function fmtT(t,sec){const p=n=>String(n).padStart(2,'0');return p(t.getFullYear
 let ALIAS = {QJK235:'QJL235'};
 let ASIG = {};
 let INST = {};
+let TEL = {}, TELC = null, TEL_OK = false;
+function telNorm(v){for(const t of String(v??'').match(/\d[\d .]*\d/g)||[]){const d=t.replace(/\D/g,'');
+  if(d.startsWith('57')&&d.length>=12&&d[2]==='3')return d.slice(0,12);if(d[0]==='3'&&d.length>=10)return '57'+d.slice(0,10);}return '';}
+const telFmt=t=>t?t.slice(2,5)+' '+t.slice(5,8)+' '+t.slice(8):'';
+const telDe=c=>TEL_OK?(TEL[c]||''):'';
+const hayTel=()=>!!TELC||TEL_OK;
+function b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);}
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function telLlave(pw,salt,it){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function telCifrar(obj,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it=600000;
+  const k=await telLlave(pw,salt,it);const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(obj)));
+  return {v:1,it,s:b64(salt),iv:b64(iv),c:b64(c)};}
+async function telAbrir(pw){if(!TELC)throw new Error('sin datos');const k=await telLlave(pw,unb64(TELC.s),TELC.it);
+  const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(TELC.iv)},k,unb64(TELC.c));return JSON.parse(new TextDecoder().decode(p));}
+const TELK='tel-clave-excesos';
 const SIN_ASIG='Sin asignación';
 const asigDe = p => ASIG[p] || [SIN_ASIG, SIN_ASIG];
 // Datos base: eventos crudos (ER) y manifiestos (MN)
@@ -362,6 +392,7 @@ let ER = [], MN = [];
   if (RAW.alias) ALIAS = RAW.alias;
   if (RAW.asig) ASIG = RAW.asig;
   if (RAW.inst) INST = RAW.inst;
+  if (RAW.telc) TELC = RAW.telc;
   ER = RAW.e.map(a=>({t:pt(a[0]),placa:D.placa[a[1]],curva:D.curva[a[2]],tipo:D.tipo[a[3]],evento:D.evento[a[4]],vel:a[5],lim:a[6],sev:D.sev[a[7]],dup:a[8]===1}));
   MN = RAW.m.map(a=>({id:a[0],t:pt(a[1]),ht:a[2]===1,placa:D.placa[a[3]],conductor:D.conductor[a[4]],ruta:D.ruta[a[5]],kms:a[6],carga:D.carga[a[7]]}));
 })();
@@ -454,6 +485,16 @@ function hbar(el,rows,o){
   g.append('text').attr('class','vl').attr('x',d=>ml+x(o.value(d)||0)+4).attr('y',bh/2).attr('dy','.35em').text(d=>o.value(d)==null?'s/d':o.fmt(o.value(d)));
   g.on('mousemove',(ev,d)=>tp.show(ev,o.tip(d))).on('mouseleave',()=>tp.hide()).on('click',(ev,d)=>o.click&&o.click(d));
 }
+function celdaTel(r,td){
+  if(!TEL_OK){const b=document.createElement('button');b.type='button';b.className='tel-lock';b.textContent='🔒';b.title='Ver teléfonos (requiere clave)';
+    b.onclick=e=>{e.stopPropagation();abrirTel();};td.appendChild(b);return;}
+  const t=telDe(r.conductor); if(!t){td.textContent='—';return;}
+  const a=document.createElement('a');a.href='https://wa.me/'+t;a.target='_blank';a.rel='noopener';a.className='wa';a.textContent=telFmt(t);a.title='Abrir WhatsApp';
+  a.onclick=e=>e.stopPropagation();td.appendChild(a);}
+function telBoton(){const b=$('tel-btn');if(!b)return;b.hidden=!hayTel();b.textContent=TEL_OK?'🔓 Ocultar teléfonos':'🔒 Ver teléfonos';}
+function abrirTel(){$('tel-pw').value='';$('tel-msg').textContent='';$('dlg-tel').showModal();setTimeout(()=>$('tel-pw').focus(),50);}
+async function desbloquear(pw,recordar){try{TEL=await telAbrir(pw);TEL_OK=true;
+  if(recordar){try{localStorage.setItem(TELK,pw);}catch(e){}}return true;}catch(e){return false;}}
 function table(el,cols,rows,o){
   const t=document.getElementById(el);t.replaceChildren();
   const th=t.createTHead().insertRow();
@@ -464,7 +505,8 @@ function table(el,cols,rows,o){
   const tb=t.createTBody();
   rows.slice(0,o.max||100).forEach((r,i)=>{const tr=tb.insertRow();if(o.click){tr.className='clk'+(o.on&&o.on(r)?' on':'');tr.onclick=()=>o.click(r);}
     cols.forEach(c=>{const td=tr.insertCell();if(c.n)td.className='n';const v=c.f?c.f(r,i):r[c.k];
-      if(c.esc){const s=document.createElement('span');s.className='esc';s.style.background=ESCC[v];s.textContent=v;td.appendChild(s);}else td.textContent=v;});});
+      if(c.cell){c.cell(r,td);}
+      else if(c.esc){const s=document.createElement('span');s.className='esc';s.style.background=ESCC[v];s.textContent=v;td.appendChild(s);}else td.textContent=v;});});
   if(!rows.length){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=cols.length;td.className='empty';td.textContent='Sin resultados.';}
 }
 
@@ -498,9 +540,9 @@ const NOM={desp:'Despachador',zona:'Zona',mes:'Mes',desde:'Desde',hasta:'Hasta',
 
 let FILT=[];
 document.getElementById('csv').onclick=()=>{
-  const cols=['fecha_hora','placa','conductor','despachador','zona','ruta','curva','tipo_curva','velocidad','limite','exceso','severidad','duplicado','estado_cruce','carga'];
+  const cols=['fecha_hora','placa','conductor',...(TEL_OK?['telefono']:[]),'despachador','zona','ruta','curva','tipo_curva','velocidad','limite','exceso','severidad','duplicado','estado_cruce','carga'];
   const q=v=>{v=String(v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
-  const lines=[cols.join(';')].concat(FILT.map(r=>[d3.timeFormat('%Y-%m-%d %H:%M')(r.t),r.placa,r.conductor,r.desp,r.zona,r.ruta,r.curva,r.tipo,r.vel,r.lim,r.exc,r.sev,r.dup?'SI':'NO',r.estado,r.carga].map(q).join(';')));
+  const lines=[cols.join(';')].concat(FILT.map(r=>[d3.timeFormat('%Y-%m-%d %H:%M')(r.t),r.placa,r.conductor,...(TEL_OK?[telDe(r.conductor)]:[]),r.desp,r.zona,r.ruta,r.curva,r.tipo,r.vel,r.lim,r.exc,r.sev,r.dup?'SI':'NO',r.estado,r.carga].map(q).join(';')));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));
   a.download='excesos_filtrados.csv';document.body.appendChild(a);a.click();a.remove();
 };
@@ -529,7 +571,7 @@ function drawDiaTabs(){
   el.replaceChildren(mk(0,'Todos','Todos los días'),...[...hay].sort((a,b)=>a-b).map(d=>mk(d,String(d),'Día '+d+' del mes')));
 }
 function render(){
-  drawMesTabs(); drawDiaTabs();
+  telBoton(); drawMesTabs(); drawDiaTabs();
   const R=EV.filter(pasa), V=VJ.filter(pasaV); FILT=R;
   const n=R.length, tot=n||1;
   // controles
@@ -603,7 +645,7 @@ function render(){
      tip:d=>[d.tipo,`${fI(d.eventos)} eventos`,`Exceso prom.: ${f1(d.ex)} km/h`],click:d=>toggle('tipo',d.tipo)});
   // conductores tabla
   const qc=UI.qc;
-  table('t-cond',[{h:'#',f:(r,i)=>i+1},{h:'Conductor',k:'conductor'},{h:'Placas',k:'placas'},{h:'Eventos',k:'eventos',n:1,f:r=>fI(r.eventos)},{h:'Viajes',k:'viajes',n:1,f:r=>fI(r.viajes)},
+  table('t-cond',[{h:'#',f:(r,i)=>i+1},{h:'Conductor',k:'conductor'},...(hayTel()?[{h:'WhatsApp',cell:celdaTel}]:[]),{h:'Placas',k:'placas'},{h:'Eventos',k:'eventos',n:1,f:r=>fI(r.eventos)},{h:'Viajes',k:'viajes',n:1,f:r=>fI(r.viajes)},
     {h:'Por viaje',k:'por_viaje',n:1,f:r=>r.por_viaje==null?'s/d':f2(r.por_viaje)},{h:'Exceso prom.',k:'exceso_prom',n:1,f:r=>f1(r.exceso_prom)},
     {h:'Severos',k:'severos',n:1,f:r=>fI(r.severos)},{h:'Escalón',k:'escalon',esc:1}],
     conds.filter(r=>!qc||r.conductor.toLowerCase().includes(qc)||r.placas.toLowerCase().includes(qc)),
@@ -634,7 +676,7 @@ function render(){
   const det=R.filter(r=>!qd||(r.placa+' '+r.conductor+' '+r.desp+' '+r.zona+' '+r.ruta+' '+r.curva).toLowerCase().includes(qd));
   document.getElementById('det-n').textContent=`${fI(det.length)} eventos · se muestran 300`;
   const ff=d3.timeFormat('%d/%m/%Y %H:%M');
-  table('t-det',[{h:'Fecha y hora',k:'t',f:r=>ff(r.t)},{h:'Placa',k:'placa'},{h:'Conductor',k:'conductor'},{h:'Despachador',k:'desp'},{h:'Zona',k:'zona'},{h:'Ruta',k:'ruta',f:r=>r.ruta.replace(/ TEV$/,'')},{h:'Curva',k:'curva'},
+  table('t-det',[{h:'Fecha y hora',k:'t',f:r=>ff(r.t)},{h:'Placa',k:'placa'},{h:'Conductor',k:'conductor'},...(hayTel()?[{h:'WhatsApp',cell:celdaTel}]:[]),{h:'Despachador',k:'desp'},{h:'Zona',k:'zona'},{h:'Ruta',k:'ruta',f:r=>r.ruta.replace(/ TEV$/,'')},{h:'Curva',k:'curva'},
     {h:'Vel.',k:'vel',n:1},{h:'Límite',k:'lim',n:1},{h:'Exceso',k:'exc',n:1},{h:'Severidad',k:'sev'},{h:'Cruce',k:'estado'}],det,{sort:UI.sortDet,max:300});
 }
 
@@ -886,7 +928,7 @@ async function procesar(){
   if(!files.length && !pegadas.length){out.textContent='Elija un archivo o pegue los datos.';return;}
   out.textContent='Leyendo archivos…';
   const alias=parseAlias($('alias').value);
-  const er=[], mn=[], notas=[]; let malos=0, sinHora=0; const asig={}, inst={};
+  const er=[], mn=[], notas=[]; let malos=0, sinHora=0; const asig={}, inst={}, telF={};
   const fuentes=[...files, ...pegadas.map((p,i)=>({pegado:p,name:pegadas.length>1?`Datos pegados (tabla ${i+1})`:'Datos pegados'}))];
   for (const f of fuentes){
     let hojas; try{ hojas = f.pegado ? [{archivo:f.name,hoja:'',filas:f.pegado}] : await leerArchivo(f); }catch(e){ notas.push(`✕ ${f.name}: no se pudo leer (${e.message}).`); continue; }
@@ -926,6 +968,7 @@ async function procesar(){
           const f0=aFecha(r['Fecha']); if(!f0||!r['Placa']){malos++;return;}
           if(!f0.ht) sinHora++;
           const nat=r['Naturaleza']; const k=parseFloat(String(r['Kms']??'0').replace(',','.'));
+          {const c=String(r['CONDUCTOR']||'').trim(), tl=telNorm(r['Celular']); if(c&&tl&&(!telF[c]||f0.t>=telF[c][0])) telF[c]=[f0.t,tl];}
           mn.push({id:String(r['NoManifiesto']).trim(),t:f0.t,ht:f0.ht,placa:String(r['Placa']).toUpperCase().trim(),
             conductor:String(r['CONDUCTOR']||'').trim()||'Sin dato',ruta:String(r['Ruta']||'').trim()||'Sin dato',kms:isNaN(k)?0:k,
             carga:nat==null||String(nat).trim()===''?'Sin dato':(String(nat).trim().toUpperCase()==='VACIO'?'Vacío':'Cargado')}); n++; });
@@ -945,6 +988,8 @@ async function procesar(){
   if(nInst){ inst2={...INST,...inst}; const pri=d3.rollup(er2,g=>d3.min(g,e=>e.t),e=>e.placa); let aj=0;
     for(const [p,f] of Object.entries(inst2)){const t=pri.get(p); if(t && fD(t)<f){ inst2[p]=fD(t); aj++; }}
     notas.push('',`Dispositivos: ${fI(nInst)} fechas cargadas.`+(aj?` ${aj} placas tenían excesos antes de su fecha de instalación: se ajustó a la fecha del primer exceso.`:'')); }
+  const nTel=Object.keys(telF).length, telNuevo=Object.fromEntries(Object.entries(telF).map(([c,v])=>[c,v[1]])), pwT=$('tel-clave').value;
+  if(nTel) notas.push('',`Teléfonos: ${fI(nTel)} conductores con celular.`+(pwT.length>=10?' Se publicarán cifrados con la clave escrita.':pwT?' ✕ La clave de teléfonos debe tener al menos 10 caracteres: no se guardarán.':' Sin clave de teléfonos: solo se verán en su pantalla y NO se publicarán.'));
   const nAsig=Object.keys(asig).length; const asig2 = nAsig ? {...ASIG_FIJA, ...asig} : ASIG;
   if(nAsig){ const P=new Set(er2.map(e=>e.placa)); const sin=[...P].filter(p=>!asig2[p]); notas.push('',`Asignación nueva: ${fI(nAsig)} placas.`+(sin.length?` Placas con excesos sin asignación: ${sin.slice(0,12).join(', ')}${sin.length>12?'…':''}`:'')); }
   const ff=d3.timeFormat('%d/%m/%Y %H:%M');
@@ -956,11 +1001,17 @@ async function procesar(){
     modo==='rep' ? 'Modo: se reemplazan los eventos del tablero por los cargados.' : `Modo: se agregan. El tablero quedará con ${fI(er2.length)} eventos.`);
   out.textContent=notas.filter((x,i)=>x!==''||i>0).join('\n');
   if (modo==='rep' && !er.length){ out.textContent+='\n\nPara reemplazar, cargue al menos un archivo de eventos.'; return; }
-  if (!nuevosE && !nuevosM && !nAsig && !nInst && modo==='add'){ out.textContent+='\n\nNo hay datos nuevos para agregar.'; return; }
-  PEND={er:er2,mn:mn2,alias,asig:asig2,inst:inst2}; $('dlg-apply').disabled=false; $('dlg-pub').disabled=false;
+  if (!nuevosE && !nuevosM && !nAsig && !nInst && !nTel && modo==='add'){ out.textContent+='\n\nNo hay datos nuevos para agregar.'; return; }
+  PEND={er:er2,mn:mn2,alias,asig:asig2,inst:inst2,telNuevo,pwT}; $('dlg-apply').disabled=false; $('dlg-pub').disabled=false;
 }
-function aplicar(){
+async function aplicar(){
   if(!PEND) return;
+  const tn=PEND.telNuevo||{}, pw=PEND.pwT||'';
+  if(Object.keys(tn).length){
+    if(TELC&&!TEL_OK&&pw) await desbloquear(pw,false);
+    TEL={...(TEL_OK?TEL:{}),...tn}; TEL_OK=true;
+    if(pw.length>=10){ try{ TELC=await telCifrar(TEL,pw); }catch(e){ alert('No se pudieron cifrar los teléfonos: '+e.message); } }
+  }
   ER=PEND.er; MN=PEND.mn; ALIAS=PEND.alias; ASIG=PEND.asig; INST=PEND.inst; PEND=null;
   construir(); F={...F0}; initFiltros(); render();
   $('btn-save').hidden=false; $('dlg').close();
@@ -974,7 +1025,7 @@ function compactar(){
   const placas=new Set(ER.map(e=>e.placa)); const d0=new Date(d3.min(ER,e=>e.t)-45*864e5);
   const e=ER.map(r=>[fmtT(r.t,true),X('placa',r.placa),X('curva',r.curva),X('tipo',r.tipo),X('evento',r.evento),r.vel,r.lim,X('sev',r.sev),r.dup?1:0]);
   const m=MN.filter(r=>placas.has(r.placa)&&r.t>=d0).map(r=>[r.id,fmtT(r.t),r.ht?1:0,X('placa',r.placa),X('conductor',r.conductor),X('ruta',r.ruta),r.kms,X('carga',r.carga)]);
-  return JSON.stringify({v:2,d:D,e,m,alias:ALIAS,asig:ASIG,inst:INST});
+  return JSON.stringify({v:2,d:D,e,m,alias:ALIAS,asig:ASIG,inst:INST,...(TELC?{telc:TELC}:{})});
 }
 function htmlActual(){
   const tag='<script id="datos" type="application/json">';
@@ -991,6 +1042,13 @@ $('btn-upd').onclick=()=>{ $('alias').value=Object.entries(ALIAS).map(([a,b])=>a
 $('dlg-cancel').onclick=()=>$('dlg').close();
 $('dlg-proc').onclick=()=>procesar();
 $('dlg-apply').onclick=aplicar;
+$('tel-btn').onclick=()=>{ if(TEL_OK){ TEL={}; TEL_OK=false; try{localStorage.removeItem(TELK);}catch(e){} render(); } else abrirTel(); };
+$('tel-no').onclick=()=>$('dlg-tel').close();
+$('tel-pw').onkeydown=e=>{ if(e.key==='Enter') $('tel-si').click(); };
+$('tel-si').onclick=async()=>{ const b=$('tel-si'); b.disabled=true; $('tel-msg').textContent='Verificando…';
+  const ok=await desbloquear($('tel-pw').value,$('tel-rec').checked); b.disabled=false;
+  if(ok){ $('dlg-tel').close(); render(); } else $('tel-msg').textContent='Clave incorrecta.'; };
+(async()=>{ let pw=null; try{pw=localStorage.getItem(TELK);}catch(e){} if(pw&&TELC&&await desbloquear(pw,false)) render(); })();
 $('btn-save').onclick=guardar;
 // --- pegar datos: tablas separadas por línea en blanco (TSV de Excel, o CSV ; ,) ---
 function partirFilas(txt,sep){
@@ -1042,7 +1100,7 @@ async function publicar(){
   finally{ btn.disabled=false; }
 }
 $('gh-go').onclick=publicar;
-$('dlg-pub').onclick=()=>{ aplicar(); $('btn-pub').onclick(); const c=ghCfg(); if(c.token){ publicar(); } else { $('gh-msg').textContent='Datos aplicados. Pegue su clave de GitHub (solo la primera vez) y pulse "Publicar ahora".'; } };
+$('dlg-pub').onclick=async()=>{ await aplicar(); $('btn-pub').onclick(); const c=ghCfg(); if(c.token){ publicar(); } else { $('gh-msg').textContent='Datos aplicados. Pegue su clave de GitHub (solo la primera vez) y pulse "Publicar ahora".'; } };
 ['in-ev','in-man'].forEach(id=>$(id).onchange=()=>{$('dlg-apply').disabled=true;$('dlg-pub').disabled=true;});
 const drop=$('drop');
 drop.addEventListener('dragover',e=>{e.preventDefault();drop.style.background='var(--hover)';});
