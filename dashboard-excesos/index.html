@@ -150,6 +150,7 @@ details{font-size:12px;color:var(--muted);margin:10px 0 30px}
 <div class="wrap">
   <div class="chips" id="chips"></div>
   <div class="mesbar"><span class="note" style="margin:0" title="Puede elegir varios meses">Meses</span><div class="tabs" id="mes-tabs" role="group" aria-label="Filtrar por mes"></div></div>
+ <div class="mesbar"><span class="note" style="margin:0" title="Puede elegir varias fechas">Días</span><div class="tabs" id="dia-tabs" role="group" aria-label="Filtrar por día del mes"></div></div>
  <div class="kpis" id="kpis"></div>
 
   <div class="card full">
@@ -404,18 +405,22 @@ const fI=L.format(',d'), f1=L.format(',.1f'), f2=L.format(',.2f');
 const ESCC = {A:'var(--crit)',B:'var(--warn)',C:'var(--mutedbar)'};
 const esc = p => p<0.5?'A':p<0.8?'B':'C';
 
-const F0 = {mes:'',desde:'',hasta:'',placa:'',conductor:'',desp:'',zona:'',tipo:'',ruta:'',curva:'',estado:'',sev:'',unicos:false,dia:'',hora:''};
+const F0 = {mes:'',desde:'',hasta:'',placa:'',conductor:'',desp:'',zona:'',tipo:'',ruta:'',curva:'',estado:'',sev:'',unicos:false,dia:'',hora:'',fdia:''};
 let F = {...F0};
 const UI = {kmg:'zona', sortKm:['por_km',-1], dz:'eventos', pareto:'eventos', orden:'eventos', tend:'semana', evo:'total', sortCond:['eventos',-1], sortCurva:['eventos',-1], sortDet:['t',-1], qc:'', qv:'', qd:''};
 
-function pasa(r){return mesOk(r.mes)&&(!F.desde||r.fecha>=F.desde)&&(!F.hasta||r.fecha<=F.hasta)&&(!F.placa||r.placa===F.placa)&&
+function pasa(r){return mesOk(r.mes)&&diaOk(r.t)&&(!F.desde||r.fecha>=F.desde)&&(!F.hasta||r.fecha<=F.hasta)&&(!F.placa||r.placa===F.placa)&&
   (!F.conductor||r.conductor===F.conductor)&&(!F.desp||r.desp===F.desp)&&(!F.zona||r.zona===F.zona)&&(!F.tipo||r.tipo===F.tipo)&&(!F.ruta||r.ruta===F.ruta)&&(!F.curva||r.curva===F.curva)&&
   (!F.estado||r.estado===F.estado)&&(!F.sev||r.sev===F.sev)&&(!F.unicos||!r.dup)&&(!F.dia||r.dia===F.dia)&&(F.hora===''||r.hora===+F.hora);}
-function pasaV(v){return mesOk(v.mes)&&(!F.desde||v.fecha>=F.desde)&&(!F.hasta||v.fecha<=F.hasta)&&(!F.placa||v.placa===F.placa)&&
+function pasaV(v){return mesOk(v.mes)&&diaOk(v.t)&&(!F.desde||v.fecha>=F.desde)&&(!F.hasta||v.fecha<=F.hasta)&&(!F.placa||v.placa===F.placa)&&
   (!F.conductor||v.conductor===F.conductor)&&(!F.desp||v.desp===F.desp)&&(!F.zona||v.zona===F.zona)&&(!F.ruta||v.ruta===F.ruta);}
 function set(p){Object.assign(F,p);render();}
 const mesesSel=()=>F.mes?F.mes.split(','):[];
 const mesOk=m=>!F.mes||mesesSel().includes(m);
+const diasSel=()=>F.fdia?F.fdia.split(',').map(Number):[];
+const diaOk=t=>!F.fdia||diasSel().includes(t.getDate());
+const diasDatos=m=>F.fdia?new Set(EV.filter(r=>r.mes===m&&diaOk(r.t)).map(r=>r.fecha)).size:DIAS_MES.get(m);
+function diaMulti(d){const sel=diasSel(),i=sel.indexOf(d);if(i>=0)sel.splice(i,1);else sel.push(d);set({fdia:sel.sort((a,b)=>a-b).join(',')});}
 function mesTxt(){const ms=mesesSel(),varios=new Set(ms.map(m=>m.split('-')[1])).size>1;return ms.map(m=>varios?m:m.split('-')[0]).join(', ');}
 function mesMulti(m){const sel=mesesSel(),i=sel.indexOf(m);if(i>=0)sel.splice(i,1);else sel.push(m);set({mes:MESES.filter(x=>sel.includes(x)).join(',')});}
 function toggle(k,v){set({[k]:F[k]===v?'':v});}
@@ -486,7 +491,7 @@ document.querySelectorAll('#tend-tabs button').forEach(b=>b.onclick=()=>{UI.tend
 document.querySelectorAll('#dz-tabs button').forEach(b=>b.onclick=()=>{UI.dz=b.dataset.v;render();});
 document.querySelectorAll('#km-tabs button').forEach(b=>b.onclick=()=>{UI.kmg=b.dataset.v;render();});
 [['q-cond','qc'],['q-curva','qv'],['q-det','qd']].forEach(([id,k])=>document.getElementById(id).oninput=e=>{UI[k]=e.target.value.toLowerCase();render();});
-const NOM={desp:'Despachador',zona:'Zona',mes:'Mes',desde:'Desde',hasta:'Hasta',placa:'Placa',conductor:'Conductor',tipo:'Tipo',ruta:'Ruta',curva:'Curva',estado:'Cruce',sev:'Severidad',unicos:'Solo únicos',dia:'Día',hora:'Hora'};
+const NOM={desp:'Despachador',zona:'Zona',mes:'Mes',desde:'Desde',hasta:'Hasta',placa:'Placa',conductor:'Conductor',tipo:'Tipo',ruta:'Ruta',curva:'Curva',estado:'Cruce',sev:'Severidad',unicos:'Solo únicos',dia:'Día',hora:'Hora',fdia:'Fecha'};
 
 let FILT=[];
 document.getElementById('csv').onclick=()=>{
@@ -513,8 +518,15 @@ function drawMesTabs(){
   el.replaceChildren(mk('','Todos','Todos los meses'),...MESES.map(m=>{const [a,y]=m.split('-'),pc=mesParcial(m);
     return mk(m,a+(varios?' '+y.slice(2):'')+(pc?'*':''),m+(pc?' (mes parcial)':''));}));
 }
+function drawDiaTabs(){
+  const el=document.getElementById('dia-tabs'); if(!el) return;
+  const sel=diasSel(), hay=new Set(EV.filter(r=>mesOk(r.mes)).map(r=>r.t.getDate())); sel.forEach(d=>hay.add(d));
+  const mk=(v,txt,title)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.title=title;const on=v?sel.includes(v):!F.fdia;b.className=on?'on':'';
+    b.setAttribute('aria-pressed',on);b.onclick=()=>v?diaMulti(v):set({fdia:''});return b;};
+  el.replaceChildren(mk(0,'Todos','Todos los días'),...[...hay].sort((a,b)=>a-b).map(d=>mk(d,String(d),'Día '+d+' del mes')));
+}
 function render(){
-  drawMesTabs();
+  drawMesTabs(); drawDiaTabs();
   const R=EV.filter(pasa), V=VJ.filter(pasaV); FILT=R;
   const n=R.length, tot=n||1;
   // controles
@@ -526,12 +538,12 @@ function render(){
   document.querySelectorAll('#dz-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===UI.dz));
   {const nf=Object.keys(F).filter(k=>F[k]!==''&&F[k]!==false).length;const bd=document.getElementById('nfil');bd.textContent=nf;bd.hidden=!nf;}
   const ch=document.getElementById('chips');ch.replaceChildren(...Object.keys(F).filter(k=>F[k]!==''&&F[k]!==false).map(k=>{
-    const b=document.createElement('button');b.className='chip';b.textContent=`${NOM[k]}: ${k==='unicos'?'sí':k==='hora'?F[k]+':00':k==='mes'?mesTxt():F[k]} ✕`;b.onclick=()=>set({[k]:F0[k]});return b;}));
+    const b=document.createElement('button');b.className='chip';b.textContent=`${NOM[k]}: ${k==='unicos'?'sí':k==='hora'?F[k]+':00':k==='mes'?mesTxt():k==='fdia'?F[k].split(',').join(', '):F[k]} ✕`;b.onclick=()=>set({[k]:F0[k]});return b;}));
 
   // agregados
   const km=d3.sum(V,v=>v.kms);
   let dias;
-  if(F.desde||F.hasta){dias=new Set(EV.filter(r=>mesOk(r.mes)&&(!F.desde||r.fecha>=F.desde)&&(!F.hasta||r.fecha<=F.hasta)).map(r=>r.fecha)).size||1;}
+  if(F.desde||F.hasta||F.fdia){dias=new Set(EV.filter(r=>mesOk(r.mes)&&diaOk(r.t)&&(!F.desde||r.fecha>=F.desde)&&(!F.hasta||r.fecha<=F.hasta)).map(r=>r.fecha)).size||1;}
   else dias=F.mes?d3.sum(mesesSel(),m=>DIAS_MES.get(m)||0)||1:d3.sum(DIAS_MES.values());
   const sev=R.filter(r=>r.sev!=='LEVE').length;
   const kp=[['Eventos',fI(n),`${fI(R.filter(r=>!r.dup).length)} únicos`],['Eventos por día',f1(n/dias),`${fI(dias)} días`],
@@ -609,9 +621,9 @@ function render(){
   hbar(document.getElementById('cargas'),d3.rollups(R,g=>g,r=>r.carga).map(([c,g])=>({c,n:g.length,ex:d3.mean(g,r=>r.exc)})).sort((a,b)=>b.n-a.n),
     {aria:'Eventos cargado contra vacío',label:d=>d.c,value:d=>d.n,fmt:fI,color:d=>d.c==='Vacío'?'var(--warn)':'var(--acc)',
      tip:d=>[d.c,`${fI(d.n)} eventos (${f1(d.n/tot*100)}%)`,`Exceso prom.: ${f1(d.ex)} km/h`]});
-  const mesesR=MESES.map(m=>{const c=R.filter(r=>r.mes===m).length;return {m,c,pd:c/DIAS_MES.get(m)};});
+  const mesesR=MESES.map(m=>{const c=R.filter(r=>r.mes===m).length;return {m,c,pd:c/(diasDatos(m)||1)};});
   hbar(document.getElementById('meses'),mesesR,{aria:'Eventos por día de cada mes',label:d=>d.m,value:d=>d.pd,fmt:f1,color:'var(--acc2)',sel:d=>mesOk(d.m),
-     tip:d=>[d.m,`${fI(d.c)} eventos en ${DIAS_MES.get(d.m)} días`,`${f1(d.pd)} por día`],click:d=>toggle('mes',d.m)});
+     tip:d=>[d.m,`${fI(d.c)} eventos en ${diasDatos(d.m)} días`,`${f1(d.pd)} por día`],click:d=>toggle('mes',d.m)});
   hbar(document.getElementById('sinman'),d3.rollups(R.filter(r=>r.estado==='Sin manifiesto activo'),g=>g.length,r=>r.placa).map(([p,c])=>({p,c})).sort((a,b)=>b.c-a.c).slice(0,10),
     {aria:'Placas sin manifiesto activo',label:d=>d.p,value:d=>d.c,fmt:fI,color:'var(--crit)',tip:d=>[d.p,`${fI(d.c)} eventos sin manifiesto activo`],click:d=>toggle('placa',d.p)});
   // detalle
@@ -631,8 +643,7 @@ function drawDispositivos(R,V){
   const D0=d3.timeDay.floor(tAll0), D1=d3.timeDay.offset(d3.timeDay.floor(tAll1),1);
   const meses=(F.mes?MESES.filter(m=>mesesSel().includes(m)):MESES);
   const filas=meses.map(m=>{const [a,y]=m.split('-');const ms=new Date(+y,MABR.indexOf(a),1), me=new Date(+y,MABR.indexOf(a)+1,1);
-    const p0=new Date(Math.max(ms,D0)), p1=new Date(Math.min(me,D1)); const dias=Math.max(0,Math.round((p1-p0)/864e5));
-    let dd=0; inst.forEach(f=>{const s0=Math.max(f,p0); if(s0<p1) dd+=Math.round((p1-s0)/864e5);});
+    const p0=new Date(Math.max(ms,D0)), p1=new Date(Math.min(me,D1)); let dias=0, dd=0; for(let d=new Date(p0); d<p1; d=d3.timeDay.offset(d,1)) if(diaOk(d)){dias++; dd+=inst.filter(f=>f<=d).length;}
     const ini=inst.filter(f=>f<=p0).length, fin=inst.filter(f=>f<p1).length;
     const n=R.filter(r=>r.mes===m).length, km=d3.sum(V.filter(v=>v.mes===m),v=>v.kms);
     const prom=dias?dd/dias:0;
@@ -706,7 +717,7 @@ function drawPlacas(all){
       d.kms?`${fI(d.kms)} km · ${f2(d.por_1000km)} por 1.000 km`:'Sin km en manifiestos','Clic para filtrar'],click:d=>toggle('placa',d.placa)});
 }
 function evoDatos(){
-  const keep=F; F={...F,mes:'',desde:'',hasta:''}; const R=EV.filter(pasa); F=keep;
+  const keep=F; F={...F,mes:'',desde:'',hasta:'',fdia:''}; const R=EV.filter(pasa); F=keep;
   const [t0,t1]=d3.extent(EV,r=>r.t);
   const by=d3.group(R,r=>r.mes), primero=new Map();
   R.forEach(r=>{const k=mesKey(r.mes),p=primero.get(r.placa); if(p==null||k<p) primero.set(r.placa,k);});
