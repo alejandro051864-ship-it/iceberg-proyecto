@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1A1440">
+<title>Evaluación · Escuela de Pilotos · Transportes Iceberg</title>
+<link rel="stylesheet" href="../assets/app.css?v=20261211a">
+<style>
+  .st{display:none}.st.on{display:block;animation:in .25s ease}
+  .qprog{display:flex;justify-content:space-between;font-size:13px;color:var(--slate);margin-bottom:6px}
+  .opts button{display:block;width:100%;text-align:left;background:#fff;border:2px solid #DCE6F2;border-radius:12px;padding:14px;margin-bottom:10px;font:inherit;color:var(--ink)}
+  .opts button.sel{border-color:var(--teal);background:#E6F6FB;font-weight:700}
+  .opts button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--card);color:var(--navy);margin-right:8px;font-size:13px}
+  .opts button.sel b{background:var(--teal);color:#fff}
+  .res{border-left:5px solid var(--red);background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 2px 8px rgba(26,20,64,.06);font-size:14.5px}
+  .res .ok{color:var(--green);font-weight:700}.res .no{color:var(--red)}
+  .score{font-size:44px;font-weight:800;color:var(--teal);line-height:1}
+  .pad{position:relative;background:#fff;border:2px dashed #9FB3CC;border-radius:12px;height:210px;touch-action:none;margin:8px 0}
+  .pad canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:10px}
+  .pad span{position:absolute;left:0;right:0;bottom:44px;border-top:1px solid #C9D6E6;margin:0 18px;pointer-events:none}
+  .pad em{position:absolute;left:0;right:0;top:44%;text-align:center;color:#AAB7C9;font-style:normal;pointer-events:none}
+  .chk{display:flex;gap:12px;align-items:flex-start;font-size:14px;background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+  .chk input{width:24px;height:24px;flex:none;accent-color:var(--green);margin-top:2px}
+  .who{background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+</style>
+</head>
+<body class="page">
+<header>
+  <img src="../img/logo.png" alt="Transportes Iceberg" width="89" height="28">
+  <div class="where" id="where">Evaluación</div>
+</header>
+<main>
+<div class="wrap">
+
+  <!-- bloqueada / sin registro / ya presentada -->
+  <section class="st" id="st-bloq">
+    <div class="card bad"><h3 id="bq-t">Evaluación no disponible</h3><p id="bq-p"></p></div>
+    <a class="btn alt" href="../">← Volver al programa</a>
+  </section>
+
+  <!-- intro -->
+  <section class="st" id="st-intro">
+    <div class="num">ESCUELA DE PILOTOS · EVALUACIÓN</div>
+    <h1 id="in-t"></h1>
+    <div class="who" id="in-who"></div>
+    <div class="card soft">
+      <p><b id="in-n"></b> preguntas de selección. Elige una respuesta en cada una y pulsa <b>Siguiente</b>.</p>
+      <p style="margin:0">Al final verás tus aciertos, firmarás y la evaluación quedará registrada. <b>Solo se presenta una vez.</b></p>
+    </div>
+    <button class="btn" id="in-go">Comenzar</button>
+    <a class="btn alt" href="../">← Volver</a>
+  </section>
+
+  <!-- pregunta -->
+  <section class="st" id="st-q">
+    <div class="qprog"><span id="q-n"></span><span id="q-pct"></span></div>
+    <div class="pbar" style="margin:0 0 16px"><i id="q-bar"></i></div>
+    <h2 id="q-t"></h2>
+    <div class="opts" id="q-o"></div>
+    <div class="g2m"><button class="btn alt" id="q-prev" style="margin:0">← Anterior</button><button class="btn" id="q-next" style="margin:0">Siguiente →</button></div>
+  </section>
+
+  <!-- resultado -->
+  <section class="st" id="st-res">
+    <div class="finish" style="margin-top:0">
+      <div class="score" id="r-score"></div>
+      <p class="cap" style="padding-top:4px">respuestas correctas</p>
+      <p id="r-msg" style="margin:8px 0 0"></p>
+    </div>
+    <div id="r-list"></div>
+    <button class="btn" id="r-go">Continuar a la firma →</button>
+  </section>
+
+  <!-- firma -->
+  <section class="st" id="st-firma">
+    <h2>Firma del operador</h2>
+    <div class="who" id="f-who"></div>
+    <label class="chk"><input type="checkbox" id="f-aut"><span>Autorizo a <b>Transportes Iceberg</b> a tratar mis datos personales (nombre, cédula, placa y firma) con el fin de registrar mi capacitación en la Escuela de Pilotos, conforme a la Ley 1581 de 2012.</span></label>
+    <p style="margin:10px 0 0">Firma con el dedo dentro del recuadro:</p>
+    <div class="pad" id="f-pad"><canvas id="f-cv"></canvas><span></span><em id="f-hint">Firme aquí</em></div>
+    <div class="g2m"><button class="btn alt" id="f-clr" style="margin:0">Limpiar</button><button class="btn" id="f-send" style="margin:0" aria-disabled="true">Firmar y enviar</button></div>
+    <p class="cap" id="f-msg" style="text-align:center"></p>
+  </section>
+
+  <!-- final -->
+  <section class="st" id="st-fin">
+    <div class="finish">
+      <div class="check" id="fin-ic">✓</div>
+      <h2 id="fin-t">Evaluación registrada</h2>
+      <p id="fin-p"></p>
+    </div>
+    <button class="btn" id="fin-retry" style="display:none;background:var(--amber)">Reintentar envío</button>
+    <a class="btn alt" href="../">Volver al programa</a>
+  </section>
+
+</div>
+</main>
+<script src="../assets/escuela.js?v=20261211a"></script>
+<script src="../assets/evaluaciones.js?v=20261211a"></script>
+<script>
+(function(){
+  var E=window.Escuela, $=function(id){return document.getElementById(id)};
+  var mod=(new URLSearchParams(location.search).get('m')||'m1').toLowerCase();
+  var EV=window.EVALS[mod], op=E.operador();
+  function show(id){document.querySelectorAll('.st').forEach(function(s){s.classList.toggle('on',s.id===id)});window.scrollTo(0,0)}
+  function bloq(t,p){$('bq-t').textContent=t;$('bq-p').innerHTML=p;show('st-bloq')}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  if(!EV)return bloq('Evaluación no encontrada','Vuelve al programa e ingresa desde el botón de la evaluación.');
+  $('where').textContent='Evaluación · '+EV.titulo;
+  if(!op||!op.cedula)return bloq('Primero regístrate','Antes de presentar la evaluación escribe tu nombre y cédula en la portada del programa.');
+  if(E.load('eval_'+mod,null)&&!E.load('borrador_'+mod,null))return bloq('Evaluación ya presentada','Presentaste esta evaluación el '+esc(E.load('eval_'+mod,''))+'. Solo se puede presentar una vez.');
+  var completo=Object.keys(EV.partes).every(function(k){
+    var seen=E.load(k+'_seen',[]),tot=E.load(k+'_total',0)||EV.partes[k];
+    return E.load(k+'_done',false)||(Array.isArray(seen)&&seen.length>=tot)});
+  if(!completo)return bloq('Evaluación bloqueada','Completa todas las partes del módulo para habilitarla.');
+
+  var P=EV.preguntas, N=P.length, BK='borrador_'+mod;
+  var b=E.load(BK,null)||{r:[],i:0,fin:false};
+  function guardar(){E.set(BK,b)}
+  var who='<b>'+esc(op.nombre)+'</b> · C.C. '+esc(op.cedula)+(op.placa?' · Placa '+esc(op.placa):'');
+  $('in-who').innerHTML=who;$('f-who').innerHTML=who;$('in-t').textContent=EV.titulo;$('in-n').textContent=N;
+
+  // ---- preguntas ----
+  function pintar(){
+    var q=P[b.i];
+    $('q-n').textContent='Pregunta '+(b.i+1)+' de '+N;
+    var pct=Math.round(b.i/N*100);$('q-pct').textContent=pct+' %';$('q-bar').style.width=pct+'%';
+    $('q-t').textContent=q.t;
+    var box=$('q-o');box.innerHTML='';
+    q.o.forEach(function(t,k){
+      var bt=document.createElement('button');bt.type='button';
+      bt.innerHTML='<b>'+'abcdef'[k]+'</b>'+esc(t);
+      if(b.r[b.i]===k)bt.className='sel';
+      bt.onclick=function(){b.r[b.i]=k;guardar();pintar()};
+      box.appendChild(bt);
+    });
+    $('q-prev').style.visibility=b.i?'visible':'hidden';
+    $('q-next').setAttribute('aria-disabled',b.r[b.i]==null?'true':'false');
+    $('q-next').textContent=b.i===N-1?'Terminar ✓':'Siguiente →';
+    show('st-q');
+  }
+  $('q-prev').onclick=function(){if(b.i>0){b.i--;guardar();pintar()}};
+  $('q-next').onclick=function(){
+    if(b.r[b.i]==null)return;
+    if(b.i<N-1){b.i++;guardar();pintar()}else{b.fin=true;guardar();resultado()}
+  };
+  $('in-go').onclick=function(){pintar()};
+
+  // ---- resultado ----
+  function corr(){return P.map(function(q,k){return b.r[k]===q.c?1:0})}
+  function resultado(){
+    var c=corr(),ac=c.reduce(function(a,x){return a+x},0);
+    $('r-score').textContent=ac+' de '+N;
+    $('r-msg').textContent=ac===N?'¡Excelente! Respondiste todo correctamente.':'Repasa las respuestas correctas de las preguntas que fallaste:';
+    var h='';
+    P.forEach(function(q,k){if(!c[k])h+='<div class="res"><b>'+(k+1)+'. '+esc(q.t)+'</b><br><span class="no">✗ Tu respuesta: '+esc(q.o[b.r[k]])+'</span><br><span class="ok">✓ Correcta: '+esc(q.o[q.c])+'</span></div>'});
+    $('r-list').innerHTML=h;
+    show('st-res');
+  }
+  $('r-go').onclick=function(){show('st-firma');ajustar()};
+
+  // ---- firma ----
+  var cv=$('f-cv'),ctx=cv.getContext('2d'),trazos=0,dib=false,last=null;
+  function ajustar(){
+    var r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#1A1440';
+    trazos=0;$('f-hint').style.display='';estado();
+  }
+  function pos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+  cv.addEventListener('pointerdown',function(e){e.preventDefault();cv.setPointerCapture(e.pointerId);dib=true;last=pos(e);
+    ctx.beginPath();ctx.arc(last.x,last.y,1.2,0,7);ctx.fillStyle='#1A1440';ctx.fill();$('f-hint').style.display='none'});
+  cv.addEventListener('pointermove',function(e){if(!dib)return;e.preventDefault();var p=pos(e);
+    ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});
+  function fin(){if(dib){dib=false;trazos++;estado()}}
+  cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
+  $('f-clr').onclick=ajustar;
+  $('f-aut').onchange=estado;
+  window.addEventListener('resize',function(){if($('st-firma').classList.contains('on')&&!trazos)ajustar()});
+  function estado(){
+    var ok=$('f-aut').checked&&trazos>0;
+    $('f-send').setAttribute('aria-disabled',ok?'false':'true');
+    $('f-msg').textContent=!$('f-aut').checked?'Marca la autorización de datos para continuar.':(!trazos?'Falta tu firma.':'');
+  }
+  function firmaPNG(){
+    var o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;
+    var c=o.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,o.width,o.height);c.drawImage(cv,0,0);
+    return o.toDataURL('image/png');
+  }
+  $('f-send').onclick=function(){
+    if(this.getAttribute('aria-disabled')==='true')return;
+    var c=corr(),d=new Date();
+    var item={accion:'evaluacion',id:E.uid(),modulo:mod,cedula:op.cedula,nombre:op.nombre,placa:op.placa||'',
+      respuestas:b.r.map(function(x){return 'abcdef'[x]}),correctas:c,aciertos:c.reduce(function(a,x){return a+x},0),total:N,
+      autoriza:true,firma:firmaPNG(),fechaLocal:d.toISOString(),version:1};
+    if(!E.encolar(item)){$('f-msg').textContent='No se pudo guardar en el celular. Libera espacio e intenta de nuevo.';return}
+    E.set('eval_'+mod,d.toLocaleDateString('es-CO')+' a las '+d.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}));
+    try{localStorage.removeItem(BK)}catch(x){}
+    $('fin-t').textContent='Enviando…';$('fin-p').textContent='';show('st-fin');
+    enviar();
+  };
+  function enviar(){
+    $('fin-retry').style.display='none';
+    E.enviarPendientes().then(function(){
+      if(E.pendiente(mod)){
+        $('fin-ic').textContent='⏳';$('fin-ic').style.background='var(--amber)';
+        $('fin-t').textContent='Guardada · pendiente de envío';
+        $('fin-p').textContent='Tu evaluación quedó guardada en este celular y se enviará sola cuando haya señal. No borres los datos del navegador.';
+        $('fin-retry').style.display='block';
+      }else{
+        $('fin-ic').textContent='✓';$('fin-ic').style.background='';
+        $('fin-t').textContent='Evaluación registrada ✓';
+        $('fin-p').textContent='Gracias, '+op.nombre.split(' ')[0]+'. Tu evaluación y tu firma quedaron registradas.';
+      }
+    });
+  }
+  $('fin-retry').onclick=enviar;
+  document.addEventListener('cola',function(){if($('st-fin').classList.contains('on'))enviar()});
+
+  // ---- arranque: retoma el borrador si existe ----
+  if(b.fin)resultado();else if(b.r.length)pintar();else show('st-intro');
+})();
+</script>
+</body>
+</html>

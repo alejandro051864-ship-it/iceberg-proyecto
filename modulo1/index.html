@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1A1440">
 <meta name="description" content="Escuela de Pilotos · Programa C3 · Transportes Iceberg.">
 <title>Escuela de Pilotos · Programa C3 · Transportes Iceberg</title>
-<link rel="stylesheet" href="assets/app.css?v=20261207f">
+<link rel="stylesheet" href="assets/app.css?v=20261211a">
 </head>
 <body class="page">
 <header>
@@ -39,6 +39,28 @@
   <div class="card soft"><b>Cómo funciona:</b> entra a cada parte y recorre todas sus páginas. Cada página pide leerla con calma, bajar hasta el final y ver completos los videos; el botón "Siguiente" se habilita cuando cumples. Al terminar cada parte verás el aviso <b>¡Has terminado!</b>. Cuando completes todas las partes de un módulo se habilita su evaluación.</div>
   <div class="legend">⚠️ <b>Importante:</b> si las diapositivas no se recorren en su totalidad, la parte <b>no se marca como leída</b> y la evaluación no se habilita.</div>
 
+  <div class="card" id="opCard">
+    <div id="opVer" style="display:none">
+      <h3>Operador</h3>
+      <p id="opTxt" style="margin:0"></p>
+      <button class="btn alt" id="opEdit" style="margin:10px 0 0;padding:10px">Cambiar datos</button>
+    </div>
+    <div id="opForm" style="display:none">
+      <h3>Regístrate</h3>
+      <p class="cap" style="padding:0 0 8px">Tus datos quedan en este celular y se envían con tus evaluaciones.</p>
+      <input id="opNom" class="inp" autocomplete="name" placeholder="Nombre completo">
+      <input id="opCed" class="inp" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Número de cédula">
+      <input id="opPla" class="inp" autocomplete="off" maxlength="7" placeholder="Placa del tracto (opcional)" style="text-transform:uppercase">
+      <button class="btn" id="opSave" style="margin-bottom:0">Guardar</button>
+      <p class="cap" id="opMsg"></p>
+    </div>
+  </div>
+  <div class="card warn" id="colaCard" style="display:none">
+    <h3>Envío pendiente</h3>
+    <p id="colaTxt" style="margin:0"></p>
+    <button class="btn" id="colaBtn" style="background:var(--amber);margin-bottom:0">Enviar ahora</button>
+  </div>
+
   <!-- ===== MÓDULO 1 ===== -->
   <section class="modsec" id="m1" data-mod="m1">
     <h2>Módulo 1 <small>Formación teórica</small></h2>
@@ -55,7 +77,7 @@
     </div>
     <div class="card" style="margin-top:12px">
       <h3>Evaluación del Módulo 1</h3>
-      <a class="btn evalBtn" href="https://forms.cloud.microsoft/r/4gCK6xvkv1" target="_blank" rel="noopener" aria-disabled="true">🔒 Evaluación bloqueada</a>
+      <a class="btn evalBtn" href="evaluacion/?m=m1" data-inapp="1" aria-disabled="true">🔒 Evaluación bloqueada</a>
       <p class="lock evalMsg">Completa los 3 núcleos para habilitarla.</p>
     </div>
   </section>
@@ -102,7 +124,7 @@
     </div>
   </section>
 
-  <p class="cap" style="text-align:center;margin-top:18px">El avance se guarda en este celular y en este navegador.</p>
+  <p class="cap" style="text-align:center;margin-top:18px">El avance se guarda en este celular y en este navegador. Las evaluaciones se envían al consolidado del instructor.</p>
   <button class="btn alt" id="resetBtn" style="margin-top:14px">↺ Empezar desde cero</button>
   <div class="card bad" id="resetBox" style="display:none">
     <h3>¿Borrar todo el avance?</h3>
@@ -119,6 +141,7 @@
   </div>
 </div>
 </main>
+<script src="assets/escuela.js?v=20261211a"></script>
 <script>
 (function(){
   var DEF={m1v2_n1:14,m1v2_n2:22,m1v2_n3:19,m2_kit:8,m2_llantas:10,m2_pre:13,m3_cabina:16,m3_manejo:11,m3_acople:15};
@@ -126,6 +149,45 @@
   function load(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
   function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function rm(k){try{localStorage.removeItem(k)}catch(e){}}
+  var E=window.Escuela;
+
+  // ---- operador ----
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function verOperador(){
+    var o=E.operador(),f=document.getElementById('opForm'),v=document.getElementById('opVer');
+    if(o){v.style.display='block';f.style.display='none';
+      document.getElementById('opTxt').innerHTML='<b>'+esc(o.nombre)+'</b> · C.C. '+esc(o.cedula)+(o.placa?' · Placa '+esc(o.placa):'');}
+    else{v.style.display='none';f.style.display='block'}
+  }
+  function abrirRegistro(){
+    var o=E.operador()||{};
+    document.getElementById('opNom').value=o.nombre||'';document.getElementById('opCed').value=o.cedula||'';document.getElementById('opPla').value=o.placa||'';
+    document.getElementById('opVer').style.display='none';document.getElementById('opForm').style.display='block';
+    document.getElementById('opCard').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  document.getElementById('opEdit').onclick=abrirRegistro;
+  document.getElementById('opSave').onclick=function(){
+    var n=document.getElementById('opNom').value.trim().replace(/\s+/g,' '),
+        c=document.getElementById('opCed').value.replace(/\D/g,''),
+        p=document.getElementById('opPla').value.toUpperCase().replace(/[^A-Z0-9]/g,''),
+        m=document.getElementById('opMsg');
+    if(n.split(' ').length<2){m.textContent='Escribe tu nombre y apellido.';return}
+    if(c.length<5||c.length>11){m.textContent='Revisa el número de cédula.';return}
+    E.guardarOperador({nombre:n,cedula:c,placa:p});m.textContent='';verOperador();location.reload();
+  };
+  verOperador();
+
+  // ---- envíos pendientes ----
+  function verCola(){
+    var n=E.pendientes(),c=document.getElementById('colaCard');
+    c.style.display=n?'block':'none';
+    if(n)document.getElementById('colaTxt').textContent='Hay '+n+(n>1?' evaluaciones guardadas':' evaluación guardada')+' en este celular sin enviar. Se enviará sola cuando haya señal.';
+  }
+  document.getElementById('colaBtn').onclick=function(){this.textContent='Enviando…';var t=this;
+    E.enviarPendientes().then(function(){t.textContent='Enviar ahora';verCola();if(!E.pendientes())location.reload()})};
+  document.addEventListener('cola',function(){verCola();if(!E.pendientes())location.reload()});
+  verCola();
+  if(E.pendientes())E.enviarPendientes().then(function(n){if(!n)location.reload()});
 
   document.querySelectorAll('.modsec').forEach(function(sec){
     var all=true,cards=sec.querySelectorAll('.mod[data-key]');
@@ -141,10 +203,18 @@
     var b=sec.querySelector('.evalBtn'),msg=sec.querySelector('.evalMsg');if(!b)return;
     var mod=sec.getAttribute('data-mod'),taken=load('eval_'+mod,null);
     sec.dataset.complete=all?'1':'';
-    if(taken){
+    var inapp=b.hasAttribute('data-inapp');
+    if(inapp&&!taken&&load('borrador_'+mod,null)&&all){
+      b.removeAttribute('aria-disabled');b.textContent='Continuar la evaluación';
+      msg.textContent='Tienes una evaluación sin terminar.';
+    } else if(taken){
       b.setAttribute('aria-disabled','true');b.textContent='✓ Evaluación presentada';b.removeAttribute('href');
-      msg.textContent='Ya abriste esta evaluación el '+taken+'. Solo se puede presentar una vez.';
+      msg.textContent=inapp?('Presentada el '+taken+' · '+(E.pendiente(mod)?'⏳ Pendiente de envío: se enviará cuando haya señal.':'Registrada en el consolidado.')):('Ya abriste esta evaluación el '+taken+'. Solo se puede presentar una vez.');
       b.addEventListener('click',function(e){e.preventDefault()});
+    } else if(all&&inapp){
+      b.removeAttribute('aria-disabled');b.textContent='Presentar la evaluación';
+      msg.textContent=E.operador()?'¡Completaste todo el módulo! Solo se presenta una vez.':'¡Completaste todo el módulo! Antes de presentarla, regístrate arriba.';
+      b.addEventListener('click',function(e){if(!E.operador()){e.preventDefault();abrirRegistro()}});
     } else if(all){
       b.removeAttribute('aria-disabled');b.textContent='Abrir la evaluación (solo una vez)';
       msg.textContent='¡Completaste todo el módulo! Ojo: el enlace solo se puede abrir una vez.';
@@ -179,19 +249,22 @@
     if(taps>=5){taps=0;db.style.display='block';db.scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('devCode').focus()}
   });
   document.getElementById('devCancel').onclick=function(){db.style.display='none';document.getElementById('devCode').value=''};
-  document.getElementById('devOk').onclick=function(){
+  function conCodigo(fn){
     var c=document.getElementById('devCode').value.trim(),m=document.getElementById('devMsg');
-    if(c!=='4404'){m.textContent='Código incorrecto.';return}
+    if(!c){m.textContent='Escribe el código.';return}
+    m.textContent='Validando…';
+    E.validarCodigo(c).then(function(ok){if(ok)fn(m);else m.textContent='Código incorrecto.'},
+      function(){m.textContent='Sin conexión con el servidor. Intenta con señal.'});
+  }
+  document.getElementById('devOk').onclick=function(){conCodigo(function(m){
     KEYS.forEach(function(k){var t=load(k+'_total',0)||DEF[k];var a=[];for(var i=0;i<t;i++)a.push(i);set(k+'_total',t);set(k+'_seen',a);set(k+'_done',true)});
     m.textContent='Listo: todo quedó como leído.';
     setTimeout(function(){location.reload()},700);
-  };
-  document.getElementById('devEval').onclick=function(){
-    var m=document.getElementById('devMsg');
-    if(document.getElementById('devCode').value.trim()!=='4404'){m.textContent='Código incorrecto.';return}
-    ['m1','m2','m3'].forEach(function(x){rm('eval_'+x)});rm('escuela_fin');
+  })};
+  document.getElementById('devEval').onclick=function(){conCodigo(function(m){
+    ['m1','m2','m3'].forEach(function(x){rm('eval_'+x);rm('borrador_'+x)});rm('escuela_fin');
     m.textContent='Listo: las evaluaciones se pueden abrir otra vez.';setTimeout(function(){location.href=location.pathname},700);
-  };
+  })};
   document.getElementById('devCode').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('devOk').click()});
 })();
 </script>

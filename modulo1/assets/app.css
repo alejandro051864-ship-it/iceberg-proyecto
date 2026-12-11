@@ -207,3 +207,6 @@ img.zoom{cursor:zoom-in}
 #lb.big img{width:250%}
 #lb .x{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:61;border:0;border-radius:10px;padding:9px 14px;background:#fff;font:inherit;font-weight:700}
 #lb .h{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 12px);left:0;right:0;text-align:center;color:#fff;font-size:13px;opacity:.8}
+/* --- registro y evaluación en la app --- */
+.inp{display:block;width:100%;font:inherit;font-size:17px;padding:12px;border:2px solid #DCE6F2;border-radius:12px;margin-bottom:8px;background:#fff;color:var(--ink)}
+.inp:focus{outline:0;border-color:var(--teal)}
