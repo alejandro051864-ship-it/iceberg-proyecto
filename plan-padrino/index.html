@@ -77,6 +77,10 @@ body.escuela main{padding:0 0 30px}
 .evrow{display:flex;gap:12px;align-items:flex-start;border:1px solid #E3EAF3;border-radius:12px;padding:12px;margin-top:10px}
 .evrow b.n{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--navy)}
 .evrow h3{margin:0;font-size:16px}.evrow p{margin:2px 0 0;font-size:14px;color:var(--slate)}
+.emodal{display:none;position:fixed;inset:0;z-index:70;background:rgba(10,8,30,.55);padding:16px;align-items:center;justify-content:center}
+.emodal.on{display:flex}
+.emodal .card{width:min(440px,100%);margin:0}
+.emodal .ex{position:absolute;top:10px;right:10px;background:var(--card);border:0;border-radius:50%;width:34px;height:34px;font-size:15px;cursor:pointer}
 .req{margin-top:12px;background:var(--yel);border-radius:10px;padding:10px 12px;font-size:14px}
 @media (max-width:900px){.ecards.c2{grid-template-columns:1fr;max-width:560px}.evcard{width:min(560px,calc(100% - 36px))}}
 </style>
@@ -90,7 +94,7 @@ body.escuela main{padding:0 0 30px}
 <div class="wrap">
   <section class="ehero">
     <div class="ecopy">
-      <div class="kicker">Plan Padrino</div>
+      <div class="kicker" id="kick" style="cursor:pointer;user-select:none">Plan Padrino</div>
       <h1>Plan <em>Padrino</em></h1>
       <p class="sub">Inducción en planta junto a un piloto experimentado.</p>
       <p class="mini">Operación segura en planta · Bavaria Tocancipá</p>
@@ -159,6 +163,17 @@ body.escuela main{padding:0 0 30px}
     <p class="cap" id="evMsg" style="text-align:center"></p>
   </section>
 </div>
+  <div class="emodal" id="devBox">
+    <div class="card" style="position:relative">
+      <button type="button" class="ex" id="devX" aria-label="Cerrar">✕</button>
+      <h3>Validación del instructor</h3>
+      <p>Escribe el código y elige una opción.</p>
+      <input id="devCode" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Código" class="inp" style="font-size:20px">
+      <button class="btn" id="devOk" style="margin:0 0 8px">Marcar todo como leído</button>
+      <button class="btn" id="devEval" style="background:var(--amber);margin:0">Habilitar de nuevo la evaluación</button>
+      <p class="cap" id="devMsg"></p>
+    </div>
+  </div>
 </main>
 <script src="../modulo1/assets/escuela.js?v=20261211c"></script>
 <script>
@@ -189,6 +204,31 @@ body.escuela main{padding:0 0 30px}
     if(!o)b.href='../modulo1/';}
   else m.textContent='Completa los 4 módulos para habilitarla.';
   if(E.pendientes())E.enviarPendientes();
+  // ---- botón secreto del instructor: 4 toques en "PLAN PADRINO" ----
+  var DEF={"pp_reglas": 9, "pp_tocancipa": 9, "pp_trafico": 11, "pp_reversa": 6, "pp_talanqueras": 8, "pp_redbox1": 7, "pp_redbox2": 8, "pp_par": 6, "pp_quiz": 5, "pp_compromiso": 3},toques=0,tt=null,dv=document.getElementById('devBox');
+  document.getElementById('kick').addEventListener('click',function(){
+    toques++;clearTimeout(tt);tt=setTimeout(function(){toques=0},1500);
+    if(toques>=4){toques=0;dv.classList.add('on');document.getElementById('devMsg').textContent='';setTimeout(function(){document.getElementById('devCode').focus()},50)}
+  });
+  function cerrar(){dv.classList.remove('on');document.getElementById('devCode').value=''}
+  document.getElementById('devX').onclick=cerrar;
+  dv.addEventListener('click',function(e){if(e.target===dv)cerrar()});
+  function conCodigo(fn){
+    var c=document.getElementById('devCode').value.trim(),m=document.getElementById('devMsg');
+    if(!c){m.textContent='Escribe el código.';return}
+    m.textContent='Validando…';
+    E.validarCodigo(c).then(function(ok){if(ok)fn(m);else m.textContent='Código incorrecto.'},function(){m.textContent='Sin conexión con el servidor. Intenta con señal.'});
+  }
+  function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function rm(k){try{localStorage.removeItem(k)}catch(e){}}
+  document.getElementById('devOk').onclick=function(){conCodigo(function(m){
+    Object.keys(DEF).forEach(function(k){var t=load(k+'_total',0)||DEF[k],a=[];for(var i=0;i<t;i++)a.push(i);set(k+'_total',t);set(k+'_seen',a);set(k+'_done',true)});
+    m.textContent='Listo: todo el Plan Padrino quedó como leído.';setTimeout(function(){location.reload()},700);
+  })};
+  document.getElementById('devEval').onclick=function(){conCodigo(function(m){
+    rm('eval_pp');var b=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('borrador_pp')===0)b.push(k)}b.forEach(rm);
+    m.textContent='Listo: la evaluación se puede presentar otra vez.';setTimeout(function(){location.reload()},700);
+  })};
 })();
 </script>
 </body>
