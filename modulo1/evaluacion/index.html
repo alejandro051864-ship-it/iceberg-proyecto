@@ -31,6 +31,11 @@
   .chk{display:flex;gap:12px;align-items:flex-start;font-size:14px;background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
   .chk input{width:24px;height:24px;flex:none;accent-color:var(--green);margin-top:2px}
   .aviso{font-size:13.5px;line-height:1.4;background:var(--yel);border-radius:12px;padding:10px 12px;margin:8px 0 0}
+  .ptem{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 2px 8px rgba(26,20,64,.06)}
+  .ptem p{margin:0 0 8px;font-weight:600}.ptem img{width:100%;border-radius:8px;margin-bottom:8px}
+  .ptem .g2m button{margin:0;padding:12px;border-radius:10px;border:2px solid #DCE6F2;background:#fff;font:inherit;font-weight:700}
+  .ptem .g2m button.si{background:#DCFCE7;border-color:#16A34A;color:#14532D}.ptem .g2m button.no{background:#FEE2E2;border-color:#DC2626;color:#7F1D1D}
+  .resumen-total{background:var(--card);border-radius:12px;padding:12px;margin:10px 0;font-size:15px}
   .who{background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
 </style>
 <script src="../../assets/nav.js" data-sec="escuela" defer></script>
@@ -46,7 +51,7 @@
   <!-- bloqueada / sin registro / ya presentada -->
   <section class="st" id="st-bloq">
     <div class="card bad"><h3 id="bq-t">Evaluación no disponible</h3><p id="bq-p"></p></div>
-    <a class="btn alt" href="../">← Volver al programa</a>
+    <a class="btn alt volver" href="../">← Volver al programa</a>
   </section>
 
   <!-- intro -->
@@ -59,7 +64,7 @@
       <p style="margin:0">Al final verás tus aciertos, firmarás y la evaluación quedará registrada. <b>Solo se presenta una vez.</b></p>
     </div>
     <button class="btn" id="in-go">Comenzar</button>
-    <a class="btn alt" href="../">← Volver</a>
+    <a class="btn alt volver" href="../">← Volver</a>
   </section>
 
   <!-- pregunta -->
@@ -83,14 +88,30 @@
     <button class="btn" id="r-go">Continuar a la firma →</button>
   </section>
 
+  <!-- práctica con la madrina -->
+  <section class="st" id="st-prac">
+    <div class="num">PARTE B · PRÁCTICA EN PISO</div>
+    <h2>Verificación de la madrina</h2>
+    <div class="card warn" style="margin-top:8px">📱 <b>Entrega el celular a tu madrina:</b> <span id="p-mad"></span>. Ella marca cada punto mientras lo haces en piso.</div>
+    <div id="p-list"></div>
+    <p class="cap" id="p-cnt" style="text-align:center"></p>
+    <button class="btn" id="p-go" aria-disabled="true">Continuar a las firmas →</button>
+  </section>
+
   <!-- firma -->
   <section class="st" id="st-firma">
     <h2>Firma del operador</h2>
     <div class="who" id="f-who"></div>
-    <p class="aviso">🔒 Al firmar y enviar, autorizas a <b>Transportes Iceberg</b> a tratar tus datos personales (nombre, cédula, placa y firma) para registrar tu capacitación en la Escuela de Pilotos, conforme a la Ley 1581 de 2012.</p>
+    <p class="aviso">🔒 Al firmar y enviar, autorizas a <b>Transportes Iceberg</b> a tratar tus datos personales (nombre, cédula, placa y firma) para registrar tu capacitación en <span id="f-prog">la Escuela de Pilotos</span>, conforme a la Ley 1581 de 2012.</p>
     <p style="margin:12px 0 0">Firma con el dedo dentro del recuadro:</p>
     <div class="pad" id="f-pad"><canvas id="f-cv"></canvas><span></span><em id="f-hint">Firme aquí</em></div>
-    <div class="g2m"><button class="btn alt" id="f-clr" style="margin:0">Limpiar</button><button class="btn" id="f-send" style="margin:0" aria-disabled="true">Firmar y enviar</button></div>
+    <div class="g2m" id="f-btns"><button class="btn alt" id="f-clr" style="margin:0">Limpiar</button><button class="btn" id="f-send" style="margin:0" aria-disabled="true">Firmar y enviar</button></div>
+    <div id="f2box" style="display:none">
+      <div class="who" style="margin-top:16px"><b>Firma de la madrina:</b> <span id="f2name"></span></div>
+      <div class="pad" id="f2-pad"><canvas id="f2-cv"></canvas><span></span><em id="f2-hint">Firma de la madrina</em></div>
+      <button class="btn alt" id="f2-clr" style="margin:0 0 12px">Limpiar firma de la madrina</button>
+    </div>
+    <div class="resumen-total" id="f-tot" style="display:none"></div>
     <p class="cap" id="f-msg" style="text-align:center"></p>
   </section>
 
@@ -102,13 +123,13 @@
       <p id="fin-p"></p>
     </div>
     <button class="btn" id="fin-retry" style="display:none;background:var(--amber)">Reintentar envío</button>
-    <a class="btn alt" href="../">Volver al programa</a>
+    <a class="btn alt volver" href="../">Volver al programa</a>
   </section>
 
 </div>
 </main>
 <script src="../assets/escuela.js?v=20261211c"></script>
-<script src="../assets/evaluaciones.js?v=20261211d"></script>
+<script src="../assets/evaluaciones.js?v=20261212a"></script>
 <script>
 (function(){
   var E=window.Escuela, $=function(id){return document.getElementById(id)};
@@ -120,6 +141,8 @@
 
   if(!EV)return bloq('Evaluación no encontrada','Vuelve al programa e ingresa desde el botón de la evaluación.');
   $('where').textContent='Evaluación · '+EV.titulo;
+  if(EV.volver)document.querySelectorAll('a.volver').forEach(function(a){a.href=EV.volver});
+  var PR=EV.practica||null;
   if(!op||!op.cedula)return bloq('Primero regístrate','Antes de presentar la evaluación escribe tu nombre y cédula en la portada del programa.');
   if(E.load('eval_'+mod,null)&&!E.load('borrador_'+mod+'_'+(EV.version||1),null))return bloq('Evaluación ya presentada','Presentaste esta evaluación el '+esc(E.load('eval_'+mod,''))+'. Solo se puede presentar una vez.');
   var completo=Object.keys(EV.partes).every(function(k){
@@ -134,7 +157,7 @@
   var b=E.load(BK,null)||{r:[],i:0,fin:false};
   function guardar(){E.set(BK,b)}
   var who='<b>'+esc(op.nombre)+'</b> · C.C. '+esc(op.cedula)+(op.placa?' · Placa '+esc(op.placa):'');
-  $('in-who').innerHTML=who;$('f-who').innerHTML=who;$('in-t').textContent=EV.titulo;$('in-n').textContent=N+(todasVF?' afirmaciones de verdadero o falso':' preguntas');
+  $('in-who').innerHTML=who;$('f-who').innerHTML=who;$('in-t').textContent=EV.titulo;$('in-n').textContent=N+(todasVF?' afirmaciones de verdadero o falso':' preguntas')+(PR?' en la app y '+PR.length+' puntos prácticos en piso con tu madrina':'');
 
   // ---- preguntas ----
   function pintar(){
@@ -180,41 +203,80 @@
     $('r-list').innerHTML=h;
     show('st-res');
   }
-  $('r-go').onclick=function(){show('st-firma');ajustar()};
+  if(PR)$('r-go').textContent='Continuar a la parte práctica →';
+  $('r-go').onclick=function(){if(PR){practica()}else{irFirma()}};
+  function irFirma(){show('st-firma');pad1.ajustar();if(PR){pad2.ajustar();totales()}}
+  // ---- parte B: práctica con la madrina ----
+  function practica(){
+    b.p=b.p||[];guardar();$('p-mad').textContent=EV.madrina||'';
+    var h='';PR.forEach(function(it,k){h+='<div class="ptem"><p>'+(N+k+1)+'. '+esc(it.t)+'</p>'+(it.img?'<img src="'+it.img+'" alt="">':'')+
+      '<div class="g2m"><button type="button" data-k="'+k+'" data-v="1">✓ Cumple</button><button type="button" data-k="'+k+'" data-v="0">✗ No cumple</button></div></div>'});
+    $('p-list').innerHTML=h;
+    $('p-list').querySelectorAll('button').forEach(function(bt){bt.onclick=function(){b.p[+bt.dataset.k]=+bt.dataset.v;guardar();marcar()}});
+    marcar();show('st-prac');
+  }
+  function marcar(){
+    var n=0;$('p-list').querySelectorAll('button').forEach(function(bt){var v=b.p[+bt.dataset.k];bt.className=(v!=null&&v===+bt.dataset.v)?(v?'si':'no'):''});
+    PR.forEach(function(x,k){if(b.p[k]!=null)n++});
+    $('p-cnt').textContent=n+' de '+PR.length+' puntos verificados';
+    $('p-go').setAttribute('aria-disabled',n===PR.length?'false':'true');
+  }
+  $('p-go').onclick=function(){if(this.getAttribute('aria-disabled')!=='true')irFirma()};
+  function totales(){
+    var a=corr().reduce(function(s,x){return s+x},0),bb=(b.p||[]).reduce(function(s,x){return s+(x?1:0)},0),t=N+PR.length,ok=a+bb===t;
+    $('f-tot').style.display='block';
+    $('f-tot').innerHTML='<b>Resultado: '+(a+bb)+' de '+t+'</b> · App: '+a+'/'+N+' · Piso: '+bb+'/'+PR.length+'<br>'+(ok?'✅ Plan Padrino aprobado.':'⚠️ No se alcanzó el '+t+'/'+t+': se debe programar de nuevo el Plan Padrino.');
+  }
 
   // ---- firma ----
-  var cv=$('f-cv'),ctx=cv.getContext('2d'),trazos=0,dib=false,last=null;
-  function ajustar(){
-    var r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
-    cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#1A1440';
-    trazos=0;$('f-hint').style.display='';estado();
+  function crearPad(cvId,hintId){
+    var cv=$(cvId),ctx=cv.getContext('2d'),P={trazos:0,cv:cv},dib=false,last=null;
+    P.ajustar=function(){var r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+      cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#1A1440';
+      P.trazos=0;$(hintId).style.display='';estado()};
+    function pos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+    cv.addEventListener('pointerdown',function(e){e.preventDefault();cv.setPointerCapture(e.pointerId);dib=true;last=pos(e);
+      ctx.beginPath();ctx.arc(last.x,last.y,1.2,0,7);ctx.fillStyle='#1A1440';ctx.fill();$(hintId).style.display='none'});
+    cv.addEventListener('pointermove',function(e){if(!dib)return;e.preventDefault();var p=pos(e);
+      ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});
+    function fin(){if(dib){dib=false;P.trazos++;estado()}}
+    cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
+    return P;
   }
-  function pos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-  cv.addEventListener('pointerdown',function(e){e.preventDefault();cv.setPointerCapture(e.pointerId);dib=true;last=pos(e);
-    ctx.beginPath();ctx.arc(last.x,last.y,1.2,0,7);ctx.fillStyle='#1A1440';ctx.fill();$('f-hint').style.display='none'});
-  cv.addEventListener('pointermove',function(e){if(!dib)return;e.preventDefault();var p=pos(e);
-    ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});
-  function fin(){if(dib){dib=false;trazos++;estado()}}
-  cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
-  $('f-clr').onclick=ajustar;
-  
-  window.addEventListener('resize',function(){if($('st-firma').classList.contains('on')&&!trazos)ajustar()});
+  var pad1=crearPad('f-cv','f-hint'),pad2=PR?crearPad('f2-cv','f2-hint'):null;
+  if(PR){$('f2box').style.display='block';$('f2name').textContent=EV.madrina||'';
+    var clr=$('f-clr');clr.textContent='Limpiar mi firma';clr.style.margin='0 0 4px';clr.style.width='100%';
+    $('f-pad').parentNode.insertBefore(clr,$('f-pad').nextSibling);
+    $('f-btns').parentNode.insertBefore($('f2box'),$('f-btns'));
+    $('f-btns').style.gridTemplateColumns='1fr';
+    var tot=$('f-tot');$('f-pad').parentNode.insertBefore(tot,$('f-who').nextSibling);
+    $('f-prog').textContent='el Plan Padrino';
+    $('f2-clr').onclick=function(){pad2.ajustar()};}
+  $('f-clr').onclick=function(){pad1.ajustar()};
+  window.addEventListener('resize',function(){if($('st-firma').classList.contains('on')&&!pad1.trazos)pad1.ajustar()});
   function estado(){
-    var ok=trazos>0;
+    var t1=pad1&&pad1.trazos>0,t2=!pad2||pad2.trazos>0,ok=t1&&t2;
     $('f-send').setAttribute('aria-disabled',ok?'false':'true');
-    $('f-msg').textContent=!trazos?'Falta tu firma.':'';
+    $('f-msg').textContent=!t1?'Falta tu firma.':(!t2?'Falta la firma de la madrina.':'');
   }
   function firmaPNG(){
-    var o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;
-    var c=o.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,o.width,o.height);c.drawImage(cv,0,0);
+    var c1=pad1.cv,c2=pad2?pad2.cv:null,lab=c2?34:0;
+    var o=document.createElement('canvas');o.width=c1.width+(c2?c2.width+20:0);o.height=Math.max(c1.height,c2?c2.height:0)+lab;
+    var c=o.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,o.width,o.height);c.drawImage(c1,0,lab);
+    if(c2){c.drawImage(c2,c1.width+20,lab);c.fillStyle='#1A1440';c.font='bold 22px Arial';
+      c.fillText('Conductor: '+op.nombre,10,24);c.fillText('Madrina: '+(EV.madrina||''),c1.width+30,24);
+      c.fillStyle='#DCE6F2';c.fillRect(c1.width+9,0,2,o.height)}
     return o.toDataURL('image/png');
   }
+  var aprobado=true;
   $('f-send').onclick=function(){
     if(this.getAttribute('aria-disabled')==='true')return;
-    var c=corr(),d=new Date();
+    var c=corr(),d=new Date(),resp=b.r.map(function(x,k){return codigo(P[k],x)}),tot=N;
+    if(PR){c=c.concat(PR.map(function(x,k){return b.p[k]?1:0}));resp=resp.concat(['|']).concat(PR.map(function(x,k){return b.p[k]?'✓':'✗'})).concat(['| Madrina: '+(EV.madrina||'')]);tot=N+PR.length}
+    var ac=c.reduce(function(a,x){return a+x},0);aprobado=ac===tot;
     var item={accion:'evaluacion',id:E.uid(),modulo:mod,cedula:op.cedula,nombre:op.nombre,placa:op.placa||'',
-      respuestas:b.r.map(function(x,k){return codigo(P[k],x)}),correctas:c,aciertos:c.reduce(function(a,x){return a+x},0),total:N,
+      respuestas:resp,correctas:c,aciertos:ac,total:tot,
       autoriza:true,firma:firmaPNG(),fechaLocal:d.toISOString(),version:1};
     if(!E.encolar(item)){$('f-msg').textContent='No se pudo guardar en el celular. Libera espacio e intenta de nuevo.';return}
     E.set('eval_'+mod,d.toLocaleDateString('es-CO')+' a las '+d.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}));
@@ -233,7 +295,8 @@
       }else{
         $('fin-ic').textContent='✓';$('fin-ic').style.background='';
         $('fin-t').textContent='Evaluación registrada ✓';
-        $('fin-p').textContent='Gracias, '+op.nombre.split(' ')[0]+'. Tu evaluación y tu firma quedaron registradas.';
+        $('fin-p').textContent='Gracias, '+op.nombre.split(' ')[0]+'. Tu evaluación y '+(PR?'las firmas quedaron registradas.':'tu firma quedaron registradas.');
+        if(PR&&!aprobado){$('fin-ic').textContent='!';$('fin-ic').style.background='var(--amber)';$('fin-p').textContent+=' No se alcanzó el puntaje completo: se debe programar de nuevo el Plan Padrino.'}
       }
     });
   }
@@ -241,7 +304,7 @@
   document.addEventListener('cola',function(){if($('st-fin').classList.contains('on'))enviar()});
 
   // ---- arranque: retoma el borrador si existe ----
-  if(b.fin)resultado();else if(b.r.length){pintar();show('st-q')}else show('st-intro');
+  if(b.fin&&PR&&b.p)practica();else if(b.fin)resultado();else if(b.r.length){pintar();show('st-q')}else show('st-intro');
 })();
 </script>
 </body>

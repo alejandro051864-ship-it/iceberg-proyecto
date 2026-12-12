@@ -10,7 +10,7 @@
   var SECCIONES=[
     {id:'inicio',  t:'Inicio',             url:''},
     {id:'escuela', t:'Escuela de Pilotos', url:'modulo1/'},
-    {id:'padrino', t:'Plan Padrino',       url:'plan-padrino/',       pronto:true},
+    {id:'padrino', t:'Plan Padrino',       url:'plan-padrino/'},
     {id:'continua',t:'Formación continua', url:'formacion-continua/', pronto:true}
   ];
 

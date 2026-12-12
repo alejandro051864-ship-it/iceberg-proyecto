@@ -35,5 +35,35 @@ window.EVALS={
       {t:"Las llantas single 385/65R22.5 van mínimo a 125 psi.",vf:true,r:"125 psi."},
       {t:"El QR de Tocancipá se llena antes de entrar a esa planta.",vf:true,r:"Es diferente al QR de Iceberg."}
     ]
+  },
+  pp:{
+    titulo:'Plan Padrino · Operación segura en planta',
+    version:1,
+    madrina:'Karen Infante López',
+    volver:'../../plan-padrino/',
+    partes:{"pp_reglas": 9, "pp_tocancipa": 9, "pp_trafico": 11, "pp_reversa": 6, "pp_talanqueras": 8, "pp_redbox1": 7, "pp_redbox2": 8, "pp_par": 6, "pp_quiz": 5, "pp_compromiso": 3},
+    preguntas:[
+      {t:"En el plano, la línea azul es la entrada y la roja es la salida de los vehículos nacionales.",vf:true,r:"Azul: entrada · Rojo: salida de vehículos nacionales."},
+      {t:"La bodega nueva es el punto 51 del plan de tráfico.",vf:true,r:"51 = Bodega nueva (T2, KA, T1)."},
+      {t:"La bodega antigua es el punto 51 del plan de tráfico.",vf:false,r:"La bodega antigua es el punto 47."},
+      {t:"La velocidad máxima dentro de la planta es 20 km/h.",vf:false,r:"El máximo dentro de la planta es 10 km/h."},
+      {t:"Las barandas de segregación protegen la vida de los peatones.",vf:true,r:"Separan a los peatones de los vehículos."},
+      {t:"Dentro de la planta se transita con los vidrios arriba.",vf:false,r:"Siempre abajo; a la mitad si llueve; en reversa, siempre abajo."}
+    ],
+    practica:[
+      {t:"Maniobra de posicionamiento en las bahías #2 a #6.",img:"../../plan-padrino/img/ev_bahias_2_6.jpg"},
+      {t:"Maniobra de posicionamiento en las bahías #7 a #12.",img:"../../plan-padrino/img/ev_bahias_7_12.jpg"},
+      {t:"Maniobra de posicionamiento para el ingreso a las bahías de verificación.",img:"../../plan-padrino/img/ev_verificacion.jpg"},
+      {t:"Describe el procedimiento ante una varada o incidente dentro de la planta."},
+      {t:"Identifica si la imagen muestra un acto o una condición insegura y qué debe hacer como conductor.",img:"../../plan-padrino/img/ev_acto_condicion.jpg"},
+      {t:"Explica paso a paso el protocolo de bloqueo y manejo de llaves (RED BOX)."},
+      {t:"Indica en qué momento y en qué zonas se puede bajar del vehículo."},
+      {t:"Menciona 4 normas de seguridad de la planta."},
+      {t:"Menciona al menos 5 maniobras inseguras dentro de la planta."},
+      {t:"Ubica en el plano la portería logística."},
+      {t:"Identifica en el plano los senderos peatonales para aplicar PAR."},
+      {t:"Identifica en el plano la zona de verificación."},
+      {t:"Identifica en el plano las barandas de segregación."}
+    ]
   }
 };

@@ -1,0 +1,44 @@
+/* Plan Padrino · estilos de las partes (se suman a modulo1/assets/app.css) */
+.cimg{width:96px;height:96px;margin-bottom:14px}
+.cimg img{width:100%;height:100%;object-fit:contain}
+.regla{text-align:center;padding-top:8px}
+.regla .rimg{width:min(220px,56vw);height:min(220px,56vw);margin:0 auto}
+.regla .rimg img{width:100%;height:100%;object-fit:contain}
+.regla .rn{display:inline-block;margin-top:14px;font-size:13px;font-weight:800;letter-spacing:.12em;color:var(--teal)}
+.regla h2{font-size:clamp(28px,8vw,40px);margin:4px 0 8px}
+.regla p.big,.compro p.big{font-size:clamp(18px,5vw,22px);line-height:1.4;max-width:520px;margin:0 auto}
+.rgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+.rgrid div{background:#fff;border-radius:14px;padding:10px;text-align:center;box-shadow:0 2px 10px rgba(26,20,64,.07);font-size:14px}
+.rgrid img{width:72px;height:72px;object-fit:contain;display:block;margin:0 auto 4px}
+.rgrid b{display:block;color:var(--navy);font-size:15px}
+.banda{background:var(--navy);color:#fff;border-radius:14px;padding:14px 16px;text-align:center;font-weight:700;margin-top:12px}
+.banda.rojo{background:#DC2626}
+img.plano{width:100%;height:auto;border-radius:14px;box-shadow:0 4px 16px rgba(26,20,64,.12);background:#fff;margin:6px 0}
+.pts{margin:8px 0 0;padding-left:20px;font-size:16px}
+.pts li{margin:4px 0}
+.flujos{display:grid;gap:8px;margin:10px 0}
+.flujo{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 2px 8px rgba(26,20,64,.06);font-size:15px}
+.flujo i{flex:none;width:58px;height:9px;border-radius:5px;background:var(--c)}
+.flujo i.dash{background:repeating-linear-gradient(90deg,var(--c) 0 8px,transparent 8px 13px)}
+.flujo i.giro{height:22px;width:34px;margin:0 12px;border:6px solid #29B6F6;border-top:0;border-radius:0 0 18px 18px;background:none;border-right-color:#E2573A}
+.flujo b.circ{flex:none;width:30px;height:30px;border-radius:50%;border:5px solid var(--c);background:#fff;margin:0 14px}
+.okmal{display:grid;gap:8px;margin:8px 0}
+.okmal>div{border-radius:12px;padding:10px 12px;font-size:15px}
+.okmal .ok{background:#DCFCE7;color:#14532D}.okmal .mal{background:#FEE2E2;color:#7F1D1D}
+.rlist{display:grid;gap:8px;margin-top:8px}
+.rlist div{display:flex;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:8px 12px;box-shadow:0 2px 8px rgba(26,20,64,.06);font-size:15px}
+.rlist img{width:52px;height:52px;flex:none}
+.letra{width:min(200px,52vw);height:min(200px,52vw);margin:10px auto 0;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;
+  font-size:min(120px,30vw);font-weight:900;box-shadow:inset 0 -12px 0 rgba(0,0,0,.18),0 12px 30px rgba(26,20,64,.2)}
+.caso{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(26,20,64,.08);margin:8px 0 12px}
+.caso img{width:72px;height:72px;flex:none}
+.caso p{margin:0;font-size:18px;font-weight:600}
+details.resp{background:var(--card);border-radius:14px;padding:4px 14px}
+details.resp summary{cursor:pointer;font-weight:800;color:var(--teal);padding:12px 0;font-size:17px}
+details.resp .in b{font-size:20px;color:var(--green)}
+.compro{text-align:center}
+.compro img{width:150px;height:150px}
+.compro h2{font-size:clamp(28px,8vw,40px);margin:8px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.chips span{background:var(--card);color:var(--navy);font-weight:700;border-radius:99px;padding:7px 14px;font-size:14px}
+@media (min-width:700px){.rgrid{grid-template-columns:repeat(3,1fr)}}

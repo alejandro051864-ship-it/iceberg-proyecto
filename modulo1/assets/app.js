@@ -6,7 +6,7 @@
    Mientras no se cumplan, el botón "Siguiente" queda bloqueado. */
 (function(){
   // si el proceso completo ya terminó, solo se ve la página de felicitación
-  try{if(localStorage.getItem('escuela_fin')){location.replace(location.pathname.split('/modulo')[0]+'/modulo1/');return}}catch(e){}
+  try{if(localStorage.getItem('escuela_fin')&&!document.body.hasAttribute('data-prog')){location.replace(location.pathname.split('/modulo')[0]+'/modulo1/');return}}catch(e){}
   var KEY=document.body.getAttribute('data-key');
   function load(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
   function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
