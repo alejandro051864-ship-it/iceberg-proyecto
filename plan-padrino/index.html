@@ -94,11 +94,11 @@ body.escuela main{padding:0 0 30px}
 <div class="wrap">
   <section class="ehero">
     <div class="ecopy">
-      <div class="kicker" id="kick" style="cursor:pointer;user-select:none">Plan Padrino</div>
+      <div class="kicker">Plan Padrino</div>
       <h1>Plan <em>Padrino</em></h1>
       <p class="sub">Inducción en planta junto a un piloto experimentado.</p>
       <p class="mini">Operación segura en planta · Bavaria Tocancipá</p>
-      <div class="madrina">🤝 Madrina: <b>Karen Infante López</b></div><br>
+      <div class="madrina" id="kick" style="cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent">🤝 Madrina: <b>Karen Infante López</b></div><br>
       <div class="eop" id="eop"></div>
       <div class="esteps">
         <span><b>1</b>Recorre los 4 módulos</span><i>→</i>
@@ -204,11 +204,11 @@ body.escuela main{padding:0 0 30px}
     if(!o)b.href='../modulo1/';}
   else m.textContent='Completa los 4 módulos para habilitarla.';
   if(E.pendientes())E.enviarPendientes();
-  // ---- botón secreto del instructor: 4 toques en "PLAN PADRINO" ----
+  // ---- botón secreto del instructor: 5 toques en "Madrina" ----
   var DEF={"pp_reglas": 9, "pp_tocancipa": 9, "pp_trafico": 11, "pp_reversa": 6, "pp_talanqueras": 8, "pp_redbox1": 7, "pp_redbox2": 8, "pp_par": 6, "pp_quiz": 5, "pp_compromiso": 3},toques=0,tt=null,dv=document.getElementById('devBox');
   document.getElementById('kick').addEventListener('click',function(){
-    toques++;clearTimeout(tt);tt=setTimeout(function(){toques=0},1500);
-    if(toques>=4){toques=0;dv.classList.add('on');document.getElementById('devMsg').textContent='';setTimeout(function(){document.getElementById('devCode').focus()},50)}
+    toques++;clearTimeout(tt);tt=setTimeout(function(){toques=0},2500);
+    if(toques>=5){toques=0;dv.classList.add('on');document.getElementById('devMsg').textContent='';setTimeout(function(){document.getElementById('devCode').focus()},50)}
   });
   function cerrar(){dv.classList.remove('on');document.getElementById('devCode').value=''}
   document.getElementById('devX').onclick=cerrar;
