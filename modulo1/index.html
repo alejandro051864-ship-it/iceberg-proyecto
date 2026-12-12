@@ -61,6 +61,7 @@ body.escuela main{padding:0 0 30px}
 .emodal.on{display:flex}
 .escuela .wrap>.emodal{width:auto;margin:0}
 .emodal .card{position:relative;width:min(460px,100%);margin:0;padding-top:20px}
+.emodal .card.dev h3{margin-top:0}
 .emodal .ex{position:absolute;top:10px;right:10px;background:var(--card);border:0;border-radius:50%;width:34px;height:34px;font-size:15px;cursor:pointer}
 #opVer{display:none!important}
 @media (max-width:900px){.eop{border-radius:16px;padding:10px 12px;flex-direction:column;gap:8px}.esteps i{display:none}.esteps{flex-direction:column;gap:6px}.esteps span{width:min(300px,100%)}}
@@ -88,7 +89,7 @@ body.escuela main{padding:0 0 30px}
       <div class="row"><div class="n" style="background:var(--green)">✓</div><div><b>Módulo 3</b> · Formación específica</div></div>
     </div>
     <div class="quote">"Al final de cada jornada hay alguien esperando que regreses. Conduce pensando en la vida."</div>
-    <p class="cap" style="text-align:center">Para volver a ver el material debes borrar todo el proceso y comenzar de nuevo. Las evaluaciones ya presentadas no se pueden repetir.</p>
+    <p class="cap" style="text-align:center">Para volver a ver el material, pídele al instructor que reinicie el proceso. Las evaluaciones ya presentadas no se pueden repetir.</p>
   </div>
   <section class="ehero">
     <div class="ecopy">
@@ -203,19 +204,18 @@ body.escuela main{padding:0 0 30px}
   </div>
   </div>
   <p class="cap" style="text-align:center;margin-top:18px">El avance se guarda en este celular y en este navegador. Las evaluaciones se envían al consolidado del instructor.</p>
-  <button class="btn alt" id="resetBtn" style="margin-top:14px">↺ Empezar desde cero</button>
-  <div class="card bad" id="resetBox" style="display:none">
-    <h3>¿Borrar todo el avance?</h3>
-    <p>Se borran las páginas vistas de todos los módulos en este celular y tendrás que recorrer todo de nuevo.</p>
-    <div class="g2m"><button class="btn" id="resetYes" style="background:var(--red);margin:0">Sí, borrar</button><button class="btn alt" id="resetNo" style="margin:0">Cancelar</button></div>
-  </div>
-  <div class="card" id="devBox" style="display:none">
-    <h3>Validación del instructor</h3>
-    <p>Escribe el código y elige una opción.</p>
-    <input id="devCode" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Código" style="width:100%;font:inherit;font-size:20px;padding:12px;border:2px solid #DCE6F2;border-radius:12px;margin-bottom:8px">
-    <div class="g2m"><button class="btn" id="devOk" style="margin:0">Marcar todo como leído</button><button class="btn alt" id="devCancel" style="margin:0">Cerrar</button></div>
-    <button class="btn" id="devEval" style="background:var(--amber)">Habilitar de nuevo las evaluaciones</button>
-    <p class="cap" id="devMsg"></p>
+  <div class="emodal" id="devBox">
+    <div class="card dev">
+      <button type="button" class="ex" id="devCancel" aria-label="Cerrar">✕</button>
+      <h3>Validación del instructor</h3>
+      <p>Escribe el código y elige una opción.</p>
+      <input id="devCode" class="inp" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Código" style="font-size:20px">
+      <button class="btn" id="devOk" style="margin:0 0 8px">✓ Marcar todo como leído</button>
+      <button class="btn" id="devEval" style="background:var(--amber);margin:0 0 8px">↻ Habilitar de nuevo las evaluaciones</button>
+      <button class="btn" id="devReset" style="background:var(--red);margin:0">🗑 Borrar el avance e iniciar de nuevo</button>
+      <p class="cap" style="padding:6px 0 0">Borrar el avance quita las páginas vistas de este celular. Las evaluaciones presentadas no se borran.</p>
+      <p class="cap" id="devMsg" style="font-weight:700"></p>
+    </div>
   </div>
 </div>
 </main>
@@ -314,30 +314,32 @@ body.escuela main{padding:0 0 30px}
     } else b.addEventListener('click',function(e){e.preventDefault()});
   });
 
-  var rb=document.getElementById('resetBox');
-  document.getElementById('resetBtn').onclick=function(){rb.style.display='block';rb.scrollIntoView({behavior:'smooth',block:'center'})};
-  document.getElementById('resetNo').onclick=function(){rb.style.display='none'};
-  document.getElementById('resetYes').onclick=function(){
-    KEYS.concat(['m1_n1','m1_n2','m1_n3']).forEach(function(k){['_seen','_done','_pos','_total'].forEach(function(x){rm(k+x)})});
-    rm('escuela_fin');
-    location.href=location.pathname;
-  };
   // ¿proceso terminado? (los 3 módulos completos y las 3 evaluaciones presentadas)
   var allDone=['m1','m2','m3'].every(function(m){var sec=document.querySelector('[data-mod="'+m+'"]');return sec&&sec.dataset.complete==='1'&&load('eval_'+m,null)});
   if(allDone&&!load('escuela_fin',null)){var d=new Date();set('escuela_fin',d.toLocaleDateString('es-CO'))}
   if(load('escuela_fin',null)){
-    document.querySelectorAll('main .wrap > *').forEach(function(el){if(!/^(fin|resetBtn|resetBox|devBox)$/.test(el.id))el.style.display='none'});
+    document.querySelectorAll('main .wrap > *').forEach(function(el){if(!/^(fin|devBox)$/.test(el.id))el.style.display='none'});
     var f=document.getElementById('fin');f.style.display='block';
     document.getElementById('finDate').textContent=load('escuela_fin','');
-    document.getElementById('resetBtn').textContent='↺ Borrar todo y comenzar de nuevo';
     window.scrollTo(0,0);
   }
   var taps=0,t0=0,db=document.getElementById('devBox');
   document.getElementById('logo').addEventListener('click',function(){
     var now=Date.now();taps=(now-t0<1500)?taps+1:1;t0=now;
-    if(taps>=5){taps=0;db.style.display='block';db.scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('devCode').focus()}
+    if(taps>=5){taps=0;abrirDev()}
   });
-  document.getElementById('devCancel').onclick=function(){db.style.display='none';document.getElementById('devCode').value=''};
+  function abrirDev(){db.classList.add('on');document.getElementById('devMsg').textContent='';resetArm=false;document.getElementById('devReset').textContent='🗑 Borrar el avance e iniciar de nuevo';setTimeout(function(){document.getElementById('devCode').focus()},50)}
+  function cerrarDev(){db.classList.remove('on');document.getElementById('devCode').value=''}
+  document.getElementById('devCancel').onclick=cerrarDev;
+  db.addEventListener('click',function(e){if(e.target===db)cerrarDev()});
+  var resetArm=false;
+  document.getElementById('devReset').onclick=function(){
+    if(!resetArm){resetArm=true;this.textContent='⚠️ Toca otra vez para confirmar';return}
+    conCodigo(function(m){
+      KEYS.concat(['m1_n1','m1_n2','m1_n3']).forEach(function(k){['_seen','_done','_pos','_total'].forEach(function(x){rm(k+x)})});
+      rm('escuela_fin');m.textContent='Listo: el avance se borró. Se inicia de nuevo.';setTimeout(function(){location.href=location.pathname},800);
+    });
+  };
   function conCodigo(fn){
     var c=document.getElementById('devCode').value.trim(),m=document.getElementById('devMsg');
     if(!c){m.textContent='Escribe el código.';return}

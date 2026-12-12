@@ -169,8 +169,10 @@ body.escuela main{padding:0 0 30px}
       <h3>Validación del instructor</h3>
       <p>Escribe el código y elige una opción.</p>
       <input id="devCode" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Código" class="inp" style="font-size:20px">
-      <button class="btn" id="devOk" style="margin:0 0 8px">Marcar todo como leído</button>
-      <button class="btn" id="devEval" style="background:var(--amber);margin:0">Habilitar de nuevo la evaluación</button>
+      <button class="btn" id="devOk" style="margin:0 0 8px">✓ Marcar todo como leído</button>
+      <button class="btn" id="devEval" style="background:var(--amber);margin:0 0 8px">↻ Habilitar de nuevo la evaluación</button>
+      <button class="btn" id="devReset" style="background:var(--red);margin:0">🗑 Borrar el avance e iniciar de nuevo</button>
+      <p class="cap" style="padding:6px 0 0">Borrar el avance quita las páginas vistas de este celular. La evaluación presentada no se borra.</p>
       <p class="cap" id="devMsg"></p>
     </div>
   </div>
@@ -208,7 +210,7 @@ body.escuela main{padding:0 0 30px}
   var DEF={"pp_reglas": 9, "pp_tocancipa": 9, "pp_trafico": 11, "pp_reversa": 6, "pp_talanqueras": 8, "pp_redbox1": 7, "pp_redbox2": 8, "pp_par": 6, "pp_quiz": 5, "pp_compromiso": 3},toques=0,tt=null,dv=document.getElementById('devBox');
   document.getElementById('kick').addEventListener('click',function(){
     toques++;clearTimeout(tt);tt=setTimeout(function(){toques=0},2500);
-    if(toques>=5){toques=0;dv.classList.add('on');document.getElementById('devMsg').textContent='';setTimeout(function(){document.getElementById('devCode').focus()},50)}
+    if(toques>=5){toques=0;dv.classList.add('on');document.getElementById('devMsg').textContent='';resetArm=false;document.getElementById('devReset').textContent='🗑 Borrar el avance e iniciar de nuevo';setTimeout(function(){document.getElementById('devCode').focus()},50)}
   });
   function cerrar(){dv.classList.remove('on');document.getElementById('devCode').value=''}
   document.getElementById('devX').onclick=cerrar;
@@ -225,6 +227,14 @@ body.escuela main{padding:0 0 30px}
     Object.keys(DEF).forEach(function(k){var t=load(k+'_total',0)||DEF[k],a=[];for(var i=0;i<t;i++)a.push(i);set(k+'_total',t);set(k+'_seen',a);set(k+'_done',true)});
     m.textContent='Listo: todo el Plan Padrino quedó como leído.';setTimeout(function(){location.reload()},700);
   })};
+  var resetArm=false;
+  document.getElementById('devReset').onclick=function(){
+    if(!resetArm){resetArm=true;this.textContent='⚠️ Toca otra vez para confirmar';return}
+    conCodigo(function(m){
+      Object.keys(DEF).forEach(function(k){['_seen','_done','_pos','_total'].forEach(function(x){rm(k+x)})});
+      m.textContent='Listo: el avance se borró. Se inicia de nuevo.';setTimeout(function(){location.reload()},800);
+    });
+  };
   document.getElementById('devEval').onclick=function(){conCodigo(function(m){
     rm('eval_pp');var b=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('borrador_pp')===0)b.push(k)}b.forEach(rm);
     m.textContent='Listo: la evaluación se puede presentar otra vez.';setTimeout(function(){location.reload()},700);
